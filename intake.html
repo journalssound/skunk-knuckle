@@ -20,6 +20,27 @@
     <!-- Mobile browser theme color - matches gradient top -->
     <meta name="theme-color" content="#4A90E2" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>
+    // Hide the menu before first paint when this visit is an ad landing.
+    // The 30-day check matches journals.js.
+    (function () {
+        var q = new URLSearchParams(location.search);
+        var src = (q.get('utm_source') || '').toLowerCase();
+        if (!src) {
+            try {
+                var data = JSON.parse(localStorage.getItem('journals_attr') || 'null');
+                var touch = data && (data.last && data.last.utm_source ? data.last : data.first);
+                if (touch && touch.utm_source && touch.landed_at && (Date.now() - Date.parse(touch.landed_at)) < 30 * 24 * 60 * 60 * 1000) {
+                    src = String(touch.utm_source).toLowerCase();
+                }
+            } catch (e) { /* storage unavailable */ }
+        }
+        if (src) document.documentElement.classList.add('has-utm');
+        if (src === 'meta' || src === 'facebook' || src === 'ig') {
+            document.documentElement.classList.add('ad-landing');
+        }
+    })();
+    </script>
     <!-- Meta Pixel Code -->
     <script>
     !function(f,b,e,v,n,t,s)
@@ -106,7 +127,10 @@
             width: 100%;
         }
 
-        /* Hamburger menu (same as other pages) */
+        /* Hamburger menu (same as other pages). Hidden on paid landings. */
+        html.ad-landing .top-left-controls,
+        html.ad-landing .menu-overlay { display: none; }
+        html.has-utm .source-field { display: none; }
         .top-left-controls { position: fixed; top: 18px; left: 18px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
         .menu-button { cursor: pointer; border: 0; -webkit-appearance: none; display: block; padding: 14px; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 28px; transition: all 0.3s ease; }
         .menu-icon { display: flex; flex-direction: column; gap: 4px; width: 20px; }
@@ -120,6 +144,8 @@
 
         /* Hero - short, because the form is the page */
         .hero { padding: 104px 0 8px; text-align: center; }
+        a.wordmark { color: inherit; text-decoration: none; display: inline-block; }
+        a.wordmark:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
         .wordmark { font-size: 22px; letter-spacing: -0.5px; opacity: 0.9; margin-bottom: 34px; }
         h1 {
             font-size: clamp(38px, 6.6vw, 68px);
@@ -166,6 +192,26 @@
         }
         select option { background: #4A90E2; color: #fff; }
         .hint { font-size: 13px; color: rgba(255, 255, 255, 0.68); margin-top: 6px; line-height: 1.45; }
+        .notes-toggle {
+            background: none; border: 0; color: #fff; font: inherit; font-size: 15px;
+            text-decoration: underline; cursor: pointer; padding: 0;
+        }
+        .nudge {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin: -4px 0 18px;
+        }
+        .nudge p { font-size: 14.5px; line-height: 1.45; margin-bottom: 10px; }
+        .send-anyway {
+            background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.75);
+            border-radius: 100px; padding: 8px 16px; font: inherit; font-size: 14.5px; cursor: pointer;
+        }
+        .nextsteps { margin: 14px 0 2px; text-align: left; }
+        .nextsteps .kicker { font-size: 13px; color: rgba(255, 255, 255, 0.9); }
+        .nextsteps ol { margin: 8px 0 0 18px; }
+        .nextsteps li { margin: 4px 0; font-size: 14.5px; line-height: 1.4; }
         .submit {
             width: 100%; background: #fff; color: #E0651C; border: none; border-radius: 100px;
             padding: 17px; font-size: 17px; font-weight: 600; cursor: pointer; font-family: inherit;
@@ -174,15 +220,12 @@
         .submit:hover:not(:disabled) { transform: translateY(-2px); }
         .submit:disabled { opacity: 0.6; cursor: not-allowed; }
         #statusHint { font-size: 13.5px; color: rgba(255, 255, 255, 0.75); text-align: center; margin-top: 14px; min-height: 20px; }
-        #successMessage { text-align: center; padding: 50px 20px; }
-        #successMessage h2 { font-size: 40px; font-weight: 400; margin-bottom: 12px; }
-        #successMessage p { color: rgba(255, 255, 255, 0.88); font-size: 17px; line-height: 1.55; }
 
-        /* Pricing lives on /mix. This page never states a number. */
+        /* Pricing lives on /mix. This page never states a number above the form. */
         .pricelink { text-align: center; margin-top: 18px; font-size: 14px; }
         .pricelink a { color: rgba(255, 255, 255, 0.85); }
 
-        .credline { text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.72); margin-top: 8px; }
+        .credline { text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.72); margin-top: 22px; }
 
         footer { padding: 36px 0 56px; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.75); }
         footer a { color: rgba(255, 255, 255, 0.85); }
@@ -191,6 +234,17 @@
             .formwrap { padding: 28px 20px; }
             section { padding: 28px 0 20px; }
             .hero { padding: 92px 0 4px; }
+            body { background-attachment: scroll; }
+            .cloud { filter: none; }
+            .menu-button,
+            .menu-overlay,
+            .card {
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+            }
+            .card { background: rgba(18, 24, 48, 0.42); }
+            .menu-button { background: rgba(255, 255, 255, 0.2); }
+            label .req, label .opt, .hint, .nextsteps .kicker { color: rgba(255, 255, 255, 0.92); }
         }
     </style>
 </head>
@@ -222,19 +276,16 @@
 
     <header class="hero">
         <div class="container">
-            <div class="wordmark">journals.</div>
+            <a class="wordmark" href="/">journals.</a>
             <h1>we finish records.</h1>
             <p class="sub">we focus on the emotion, shape everything around it, and keep the parts that feel most like you.</p>
+            <p class="credline">work released via mau5trap &middot; sable valley &middot; hexagon &middot; insomniac</p>
         </div>
     </header>
 
     <section id="start">
         <div class="container">
             <div class="card formwrap">
-                <div id="successMessage" role="status" aria-live="polite" style="display: none;">
-                    <h2>thank you.</h2>
-                    <p>we got your submission and will reach out shortly.</p>
-                </div>
                 <form id="intakeForm">
                     <div class="field">
                         <label for="name">name <span class="req">(required)</span></label>
@@ -247,7 +298,7 @@
                     </div>
 
                     <div class="field">
-                        <label for="phone">phone <span class="opt">(optional, if you prefer text updates)</span></label>
+                        <label for="phone">phone <span class="opt">(optional, fastest replies by text)</span></label>
                         <input type="tel" id="phone" name="phone" placeholder="optional" autocomplete="tel" inputmode="tel" />
                     </div>
 
@@ -261,22 +312,49 @@
                     </div>
 
                     <div class="field">
-                        <label for="link">link to your track <span class="opt">(optional)</span></label>
+                        <label for="link">link to your track <span class="opt">(fastest way to get notes)</span></label>
                         <input type="text" id="link" name="link" placeholder="spotify, soundcloud, google drive, dropbox" autocomplete="url" inputmode="url" />
-                        <div class="hint">private soundcloud or unlisted drive/dropbox link works great. no link handy? leave it blank &mdash; we'll email you somewhere to send files.</div>
+                        <div class="hint">private soundcloud or unlisted drive/dropbox link works great. no link handy? you can still send this.</div>
+                    </div>
+                    <div id="linkNudge" class="nudge" hidden>
+                        <p>a link is the fastest way to get notes. you can still send this without one.</p>
+                        <button type="button" class="send-anyway" id="sendAnyway">send anyway</button>
+                    </div>
+
+                    <div class="field source-field" id="sourceField">
+                        <label for="source">how did you hear about us? <span class="opt">(optional)</span></label>
+                        <select id="source" name="source">
+                            <option value="">&mdash;</option>
+                            <option value="instagram-ad">instagram or facebook ad</option>
+                            <option value="instagram-organic">instagram (not an ad)</option>
+                            <option value="referral">a friend or another artist</option>
+                            <option value="worked-before">we've worked together before</option>
+                            <option value="search">google / search</option>
+                            <option value="other">somewhere else</option>
+                        </select>
                     </div>
 
                     <div class="field">
-                        <label for="notes">anything we should know? <span class="opt">(optional)</span></label>
-                        <textarea id="notes" name="notes" placeholder="what&rsquo;s the vision? any references? what&rsquo;s feeling stuck?"></textarea>
+                        <button type="button" class="notes-toggle" id="notesToggle" aria-expanded="false" aria-controls="notesField">add notes</button>
+                        <div id="notesField" hidden>
+                            <label for="notes">anything we should know? <span class="opt">(optional)</span></label>
+                            <textarea id="notes" name="notes" placeholder="what&rsquo;s the vision? any references? what&rsquo;s feeling stuck?"></textarea>
+                        </div>
                     </div>
 
                     <button type="submit" class="submit" id="submitBtn">send intake</button>
+                    <div class="nextsteps" id="nextSteps" hidden>
+                        <p class="kicker">what happens next</p>
+                        <ol>
+                            <li>we listen</li>
+                            <li>free notes within 24 hours</li>
+                            <li>$200 mix + master, revisions until it feels right</li>
+                        </ol>
+                    </div>
                     <div id="statusHint" role="status" aria-live="polite">goes straight to journals.sound@gmail.com</div>
                 </form>
             </div>
             <p class="pricelink"><a href="/mix#pricing">pricing</a></p>
-            <p class="credline">work released via mau5trap &middot; sable valley &middot; hexagon &middot; insomniac</p>
         </div>
     </section>
 
@@ -286,6 +364,7 @@
         </div>
     </footer>
 
+<script src="/journals.js"></script>
 <script>
     // Hamburger menu
     (function() {
@@ -302,38 +381,38 @@
         document.addEventListener('keydown', function(e) { if (e.key === 'Escape') setOpen(false); });
     })();
 
-    // Campaign attribution.
-    //
-    // Meta's own per-ad attribution is statistically thin at this lead volume,
-    // so the ad link carries UTM params and we hand them back with the intake.
-    // Same code as /mix so the intake email reads identically from either page.
-    (function() {
-        var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'];
-        try {
-            var q = new URLSearchParams(window.location.search);
-            var found = {};
-            KEYS.forEach(function(k) {
-                var v = q.get(k);
-                if (v) { found[k] = v.slice(0, 200); }
-            });
-            if (Object.keys(found).length) {
-                found.landed_at = new Date().toISOString();
-                if (document.referrer) { found.referrer = document.referrer.slice(0, 300); }
-                sessionStorage.setItem('journals_attr', JSON.stringify(found));
-            }
-        } catch (e) { /* private mode / storage disabled - attribution is optional */ }
+    (function () {
+        var preset = new URLSearchParams(location.search).get('service');
+        if (preset === 'mix-and-master' || preset === 'stem-master' || preset === 'coproduction') {
+            document.getElementById('service').value = preset;
+        }
+        if (window.JOURNALS_SHOW_WHAT_HAPPENS_NEXT) {
+            document.getElementById('nextSteps').hidden = false;
+        }
+        var notesBtn = document.getElementById('notesToggle');
+        var notesField = document.getElementById('notesField');
+        notesBtn.addEventListener('click', function () {
+            var willOpen = notesField.hidden;
+            notesField.hidden = !willOpen;
+            notesBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            notesBtn.textContent = willOpen ? 'hide notes' : 'add notes';
+            if (willOpen) document.getElementById('notes').focus();
+        });
     })();
-
-    function journalsAttribution() {
-        try { return JSON.parse(sessionStorage.getItem('journals_attr') || '{}'); }
-        catch (e) { return {}; }
-    }
 
     // Intake form
     (function() {
         var form = document.getElementById('intakeForm');
         var btn = document.getElementById('submitBtn');
         var hint = document.getElementById('statusHint');
+        var nudge = document.getElementById('linkNudge');
+        var allowEmptyLink = false;
+
+        document.getElementById('sendAnyway').addEventListener('click', function () {
+            allowEmptyLink = true;
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        });
 
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
@@ -343,9 +422,18 @@
             var link = document.getElementById('link').value.trim();
             var service = document.getElementById('service').value;
             var notes = document.getElementById('notes').value.trim();
+            var sourceEl = document.getElementById('source');
+            var source = sourceEl ? sourceEl.value : '';
 
             if (!name || !email || !service) {
                 hint.textContent = 'please fill in your name, email and service.';
+                return;
+            }
+            if (!link && !allowEmptyLink) {
+                allowEmptyLink = true;
+                nudge.hidden = false;
+                hint.textContent = '';
+                nudge.scrollIntoView({ block: 'nearest' });
                 return;
             }
             if (link && !/^https?:\/\//i.test(link)) { link = 'https://' + link; }
@@ -353,13 +441,8 @@
             btn.disabled = true;
             hint.textContent = 'sending...';
 
-            // Unique event ID so the browser pixel and server-side CAPI dedupe.
-            var eventId = 'lead_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-
-            function cookie(n) {
-                var m = document.cookie.match('(^|; )' + n + '=([^;]*)');
-                return m ? decodeURIComponent(m[2]) : '';
-            }
+            // Same id on the pixel and the server, so Meta dedupes the two Leads.
+            var eventId = journalsEventId();
 
             try {
                 var res = await fetch('/api/intake', {
@@ -367,29 +450,23 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         name: name, email: email, phone: phone, service: service,
-                        link: link, notes: notes, eventId: eventId,
-                        fbp: cookie('_fbp'), fbc: cookie('_fbc'),
+                        link: link, notes: notes, source: source, eventId: eventId,
+                        eventSourceUrl: journalsPageUrl(),
+                        fbp: journalsCookie('_fbp'), fbc: journalsCookie('_fbc'),
                         attribution: journalsAttribution()
                     })
                 });
                 var data = await res.json().catch(function() { return {}; });
                 if (!res.ok) { throw new Error(data.error || 'something went wrong.'); }
 
-                // Fire Meta Pixel Lead ONLY on a successful submission.
-                if (typeof fbq === 'function') {
-                    fbq('track', 'Lead', {
-                        content_name: 'Mix & Master Intake',
-                        content_category: service || 'mix-master',
-                        value: 40.00,
-                        currency: 'USD'
-                    }, { eventID: eventId });
-                }
-
-                form.style.display = 'none';
-                var ok = document.getElementById('successMessage');
-                ok.style.display = 'block';
-                ok.setAttribute('tabindex', '-1');
-                ok.focus();
+                journalsTrackLead({
+                    eventId: eventId, name: name, email: email, phone: phone, service: service
+                });
+                // The pixel queues the Lead. A short pause lets it flush in the
+                // Instagram in-app browser before the next page loads.
+                window.setTimeout(function () {
+                    window.location.assign(journalsThanksUrl(!!link));
+                }, 300);
             } catch (err) {
                 console.error(err);
                 hint.textContent = err.message || 'something went wrong. please try again.';

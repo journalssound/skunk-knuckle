@@ -20,6 +20,22 @@
     <!-- Mobile browser theme color - matches gradient top -->
     <meta name="theme-color" content="#4A90E2" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>
+    // Hide "how did you hear about us" before paint when the ad link already said.
+    (function () {
+        var src = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase();
+        if (!src) {
+            try {
+                var data = JSON.parse(localStorage.getItem('journals_attr') || 'null');
+                var touch = data && (data.last && data.last.utm_source ? data.last : data.first);
+                if (touch && touch.utm_source && touch.landed_at && (Date.now() - Date.parse(touch.landed_at)) < 30 * 24 * 60 * 60 * 1000) {
+                    src = String(touch.utm_source).toLowerCase();
+                }
+            } catch (e) { /* storage unavailable */ }
+        }
+        if (src) document.documentElement.classList.add('has-utm');
+    })();
+    </script>
     <!-- Meta Pixel Code -->
     <script>
     !function(f,b,e,v,n,t,s)
@@ -164,7 +180,8 @@
         }
         .cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); }
         .microcopy { font-size: 13.5px; color: rgba(255, 255, 255, 0.72); margin-top: 12px; }
-        .credline { font-size: 14px; color: rgba(255, 255, 255, 0.72); margin-top: 24px; }
+        .credline { font-size: 14px; color: rgba(255, 255, 255, 0.72); margin-top: 18px; }
+        html.has-utm .source-field { display: none; }
 
         section { padding: 52px 0; }
         .sechead { font-size: clamp(26px, 3.6vw, 38px); font-weight: 400; letter-spacing: -0.6px; margin-bottom: 10px; }
@@ -261,6 +278,22 @@
         label { display: block; font-size: 14px; color: rgba(255, 255, 255, 0.9); margin-bottom: 7px; }
         label .req { color: rgba(255, 255, 255, 0.6); font-size: 12.5px; }
         label .opt { color: rgba(255, 255, 255, 0.42); font-size: 12.5px; }
+        .nudge {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin: -4px 0 18px;
+        }
+        .nudge p { font-size: 14.5px; line-height: 1.45; margin-bottom: 10px; }
+        .send-anyway {
+            background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.75);
+            border-radius: 100px; padding: 8px 16px; font: inherit; font-size: 14.5px; cursor: pointer;
+        }
+        .nextsteps { margin: 14px 0 2px; text-align: left; }
+        .nextsteps .kicker { font-size: 13px; color: rgba(255, 255, 255, 0.9); }
+        .nextsteps ol { margin: 8px 0 0 18px; }
+        .nextsteps li { margin: 4px 0; font-size: 14.5px; line-height: 1.4; }
 
         /* Sticky call to action. Almost all paid traffic is Instagram on a
            phone, and the intake form sits well below the fold - without this
@@ -308,9 +341,6 @@
         .submit:hover:not(:disabled) { transform: translateY(-2px); }
         .submit:disabled { opacity: 0.6; cursor: not-allowed; }
         #statusHint { font-size: 13.5px; color: rgba(255, 255, 255, 0.75); text-align: center; margin-top: 14px; min-height: 20px; }
-        #successMessage { text-align: center; padding: 50px 20px; }
-        #successMessage h2 { font-size: 40px; font-weight: 400; margin-bottom: 12px; }
-        #successMessage p { color: rgba(255, 255, 255, 0.88); font-size: 17px; line-height: 1.55; }
 
         footer { padding: 44px 0 56px; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.75); }
         footer a { color: rgba(255, 255, 255, 0.85); }
@@ -320,7 +350,23 @@
             .formwrap { padding: 28px 20px; }
             section { padding: 40px 0; }
             .hero { padding: 92px 0 16px; }
+            body { background-attachment: scroll; }
+            .cloud { filter: none; }
+            .menu-button,
+            .menu-overlay,
+            .card,
+            .chip,
+            .stickycta {
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+            }
+            .card { background: rgba(18, 24, 48, 0.42); }
+            .menu-button { background: rgba(255, 255, 255, 0.2); }
+            label .req, label .opt, .hint, .stickycta small, .nextsteps .kicker {
+                color: rgba(255, 255, 255, 0.92);
+            }
         }
+        @media (prefers-reduced-motion: reduce) { .cloud { animation: none; } }
     </style>
 </head>
 <body>
@@ -354,6 +400,7 @@
             <div class="wordmark">journals.</div>
             <h1>mix &amp; master.</h1>
             <p class="sub">we focus on the emotion, shape everything around it, and keep the parts that feel most like you.</p>
+            <p class="credline">work released via mau5trap &middot; sable valley &middot; hexagon &middot; insomniac &middot; dim mak</p>
             <div class="pricechips">
                 <div class="chip"><b>$200</b> — your first mix + master</div>
                 <div class="chip"><b>$125</b> — stem master</div>
@@ -361,7 +408,6 @@
             </div>
             <a href="#start" class="cta">start a mix</a>
             <div class="microcopy">send a link to your track. we'll reply with next steps.</div>
-            <p class="credline">work released via mau5trap &middot; sable valley &middot; hexagon &middot; insomniac &middot; dim mak</p>
         </div>
     </header>
 
@@ -524,10 +570,6 @@
                 <h2 class="sechead">get started.</h2>
                 </div>
             <div class="card formwrap">
-                <div id="successMessage" role="status" aria-live="polite" style="display: none;">
-                    <h2>thank you.</h2>
-                    <p>we got your track and will reach out shortly.</p>
-                </div>
                 <form id="intakeForm">
                     <div class="field">
                         <label>service</label>
@@ -549,12 +591,21 @@
                     </div>
 
                     <div class="field">
-                        <label for="link">link to your track <span class="opt">(optional)</span></label>
-                        <input type="text" id="link" name="link" placeholder="soundcloud, drive, dropbox, spotify" autocomplete="url" inputmode="url" />
-                        <div class="hint" id="linkHint">no link handy? leave it blank &mdash; we'll email you somewhere to send files. private soundcloud or unlisted drive works great.</div>
+                        <label for="phone">phone <span class="opt">(optional, fastest replies by text)</span></label>
+                        <input type="tel" id="phone" name="phone" placeholder="optional" autocomplete="tel" inputmode="tel" />
                     </div>
 
                     <div class="field">
+                        <label for="link">link to your track <span class="opt">(fastest way to get notes)</span></label>
+                        <input type="text" id="link" name="link" placeholder="soundcloud, drive, dropbox, spotify" autocomplete="url" inputmode="url" />
+                        <div class="hint" id="linkHint">no link handy? leave it blank &mdash; we'll email you somewhere to send files. private soundcloud or unlisted drive works great.</div>
+                    </div>
+                    <div id="linkNudge" class="nudge" hidden>
+                        <p>a link is the fastest way to get notes. you can still send this without one.</p>
+                        <button type="button" class="send-anyway" id="sendAnyway">send anyway</button>
+                    </div>
+
+                    <div class="field source-field" id="sourceField">
                         <label for="source">how did you hear about us? <span class="opt">(optional)</span></label>
                         <select id="source" name="source">
                             <option value="">&mdash;</option>
@@ -568,6 +619,14 @@
                     </div>
 
                     <button type="submit" class="submit" id="submitBtn">send it over</button>
+                    <div class="nextsteps" id="nextSteps" hidden>
+                        <p class="kicker">what happens next</p>
+                        <ol>
+                            <li>we listen</li>
+                            <li>free notes within 24 hours</li>
+                            <li>$200 mix + master, revisions until it feels right</li>
+                        </ol>
+                    </div>
                     <div id="statusHint" role="status" aria-live="polite">goes straight to journals.sound@gmail.com</div>
                 </form>
             </div>
@@ -712,6 +771,7 @@
         </div>
     </footer>
 
+<script src="/journals.js"></script>
 <script>
     // Hamburger menu overlay
     document.addEventListener('DOMContentLoaded', function() {
@@ -971,14 +1031,14 @@
         var LINK_COPY = {
             'default': {
                 label: 'link to your track',
-                req: ' <span class="opt">(optional)</span>',
+                req: ' <span class="opt">(fastest way to get notes)</span>',
                 ph: 'soundcloud, drive, dropbox, spotify',
                 hint: "no link handy? leave it blank — we'll email you somewhere to send files. private soundcloud or unlisted drive works great.",
                 required: false
             },
             'coproduction': {
-                label: 'link to a loop, demo, or reference',
-                req: ' <span class="req">(optional)</span>',
+                label: 'link to your track',
+                req: ' <span class="opt">(fastest way to get notes)</span>',
                 ph: 'a loop, a rough idea, or a track you want it to feel like',
                 hint: 'nothing yet? leave it blank and tell us the vision when we reply.',
                 required: false
@@ -1024,60 +1084,55 @@
             });
         });
         select(plans[0], false);
+        var preset = new URLSearchParams(location.search).get('service');
+        if (preset === 'mix-and-master' || preset === 'stem-master' || preset === 'coproduction') {
+            plans.forEach(function (p) {
+                if (p.getAttribute('data-service') === preset) select(p, false);
+            });
+        }
+        if (window.JOURNALS_SHOW_WHAT_HAPPENS_NEXT) {
+            var nextSteps = document.getElementById('nextSteps');
+            if (nextSteps) nextSteps.hidden = false;
+        }
 
         document.getElementById('changeService').addEventListener('click', function() {
             document.getElementById('pricing').scrollIntoView({ behavior: 'smooth' });
         });
     })();
 
-    // Campaign attribution.
-    //
-    // Meta's own per-ad attribution is statistically thin at this lead volume,
-    // so the ad link carries UTM params and we hand them back with the intake.
-    // Stored for the session so someone who reads the credits, plays a track
-    // and then submits is still credited to the ad that sent them.
-    (function() {
-        var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'];
-        try {
-            var q = new URLSearchParams(window.location.search);
-            var found = {};
-            KEYS.forEach(function(k) {
-                var v = q.get(k);
-                if (v) { found[k] = v.slice(0, 200); }
-            });
-            if (Object.keys(found).length) {
-                found.landed_at = new Date().toISOString();
-                if (document.referrer) { found.referrer = document.referrer.slice(0, 300); }
-                sessionStorage.setItem('journals_attr', JSON.stringify(found));
-            }
-        } catch (e) { /* private mode / storage disabled - attribution is optional */ }
-    })();
-
-    function journalsAttribution() {
-        try { return JSON.parse(sessionStorage.getItem('journals_attr') || '{}'); }
-        catch (e) { return {}; }
-    }
-
-    // Intake form
+    // Intake form. Attribution is captured by journals.js (localStorage, 30 days).
     (function() {
         var form = document.getElementById('intakeForm');
         var btn = document.getElementById('submitBtn');
         var hint = document.getElementById('statusHint');
+        var nudge = document.getElementById('linkNudge');
+        var allowEmptyLink = false;
+
+        document.getElementById('sendAnyway').addEventListener('click', function () {
+            allowEmptyLink = true;
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        });
 
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
             var name = document.getElementById('name').value.trim();
             var email = document.getElementById('email').value.trim();
+            var phone = document.getElementById('phone').value.trim();
             var link = document.getElementById('link').value.trim();
             var service = document.getElementById('service').value;
             var source = document.getElementById('source').value;
 
-            // `source` is optional now - the UTM parameters already identify
-            // which ad and placement sent an ad click, so requiring it only
-            // cost conversions.
             var linkRequired = document.getElementById('link').required;
             if (!name || !email || (!link && linkRequired) || !service) {
                 hint.textContent = 'please fill in all required fields.';
+                return;
+            }
+            if (!link && !allowEmptyLink) {
+                allowEmptyLink = true;
+                nudge.hidden = false;
+                hint.textContent = '';
+                nudge.scrollIntoView({ block: 'nearest' });
                 return;
             }
             if (link && !/^https?:\/\//i.test(link)) { link = 'https://' + link; }
@@ -1085,43 +1140,30 @@
             btn.disabled = true;
             hint.textContent = 'sending...';
 
-            // Unique event ID so the browser pixel and server-side CAPI dedupe.
-            var eventId = 'lead_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-
-            function cookie(n) {
-                var m = document.cookie.match('(^|; )' + n + '=([^;]*)');
-                return m ? decodeURIComponent(m[2]) : '';
-            }
+            // Same id on the pixel and the server, so Meta dedupes the two Leads.
+            var eventId = journalsEventId();
 
             try {
                 var res = await fetch('/api/intake', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        name: name, email: email, service: service, link: link,
+                        name: name, email: email, phone: phone, service: service, link: link,
                         source: source, eventId: eventId,
-                        fbp: cookie('_fbp'), fbc: cookie('_fbc'),
+                        eventSourceUrl: journalsPageUrl(),
+                        fbp: journalsCookie('_fbp'), fbc: journalsCookie('_fbc'),
                         attribution: journalsAttribution()
                     })
                 });
                 var data = await res.json().catch(function() { return {}; });
                 if (!res.ok) { throw new Error(data.error || 'something went wrong.'); }
 
-                // Fire Meta Pixel Lead ONLY on a successful submission.
-                if (typeof fbq === 'function') {
-                    fbq('track', 'Lead', {
-                        content_name: 'Mix & Master Intake',
-                        content_category: service || 'mix-master',
-                        value: 40.00,
-                        currency: 'USD'
-                    }, { eventID: eventId });
-                }
-
-                form.style.display = 'none';
-                var ok = document.getElementById('successMessage');
-                ok.style.display = 'block';
-                ok.setAttribute('tabindex', '-1');
-                ok.focus();
+                journalsTrackLead({
+                    eventId: eventId, name: name, email: email, phone: phone, service: service
+                });
+                window.setTimeout(function () {
+                    window.location.assign(journalsThanksUrl(!!link));
+                }, 300);
             } catch (err) {
                 console.error(err);
                 hint.textContent = err.message || 'something went wrong. please try again.';

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>journals. - thank you</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#4A90E2" />
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2076925979518264');
+    fbq('track', 'PageView');
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { text-transform: lowercase; }
+        html { height: 100%; background: #4A90E2; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', sans-serif;
+            min-height: 100%;
+            min-height: 100dvh;
+            background: linear-gradient(180deg, #4A90E2 0%, #6CAFE3 22%, #89C4E8 38%, #FF9F5C 74%, #FF7A42 90%, #E67E22 100%);
+            background-attachment: fixed;
+            color: #fff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .cloud {
+            position: absolute; background: rgba(255, 255, 255, 0.3); border-radius: 100px;
+            opacity: 0.4; filter: contrast(150%) brightness(120%); pointer-events: none;
+        }
+        .wrap { max-width: 640px; margin: 0 auto; padding: 88px 20px 64px; position: relative; z-index: 1; text-align: center; }
+        a.wordmark { color: inherit; text-decoration: none; font-size: 22px; letter-spacing: -0.5px; opacity: 0.9; }
+        h1 { font-size: clamp(38px, 6.6vw, 64px); font-weight: 400; letter-spacing: -1.5px; margin: 28px 0 16px; }
+        p { font-size: 17px; line-height: 1.55; color: rgba(255, 255, 255, 0.92); margin: 0 auto 18px; max-width: 460px; }
+        .cta {
+            display: inline-block; margin: 8px 8px 0; background: #fff; color: #E0651C;
+            border-radius: 100px; padding: 14px 28px; font-size: 16px; font-weight: 600;
+            text-decoration: none; border: 0; font-family: inherit; cursor: pointer;
+        }
+        .cta:focus-visible, a.wordmark:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        @media (max-width: 760px) {
+            body { background-attachment: scroll; }
+            .cloud { filter: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cloud" style="width:120px;height:40px;top:18%;left:8%"></div>
+    <div class="wrap">
+        <a class="wordmark" href="/">journals.</a>
+        <h1>thank you.</h1>
+        <p>watch for a reply from journals.sound@gmail.com, and check your spam folder if it isn't in your inbox.</p>
+        <!-- MATT: a reply-time promise would go here, once you decide what to promise. Do not add one until then. -->
+        <p id="uploadSlot" hidden>
+            <!-- MATT: set TRACK_UPLOAD_URL in the script below to the Dropbox file-request link. The button stays hidden until that string is an https URL. -->
+            <a class="cta" id="uploadLink">upload your track</a>
+        </p>
+        <p><a class="cta" href="https://ig.me/m/journals.sound" rel="noopener">dm @journals.sound</a></p>
+    </div>
+<script>
+    // MATT: paste the Dropbox file-request URL here. The upload button uses
+    // this string and nothing else. Leave it empty until the link exists.
+    var TRACK_UPLOAD_URL = '';
+
+    (function () {
+        var upload = new URLSearchParams(window.location.search).get('upload') === '1';
+        var url = String(TRACK_UPLOAD_URL || '').trim();
+        // Empty (or not an https URL) stays hidden, so the page never shows a dead button.
+        if (!upload || !/^https:\/\/\S+$/i.test(url)) return;
+        var slot = document.getElementById('uploadSlot');
+        var link = document.getElementById('uploadLink');
+        link.href = url;
+        link.setAttribute('rel', 'noopener');
+        slot.hidden = false;
+    })();
+</script>
+</body>
+</html>
