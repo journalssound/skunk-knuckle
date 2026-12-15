@@ -44,7 +44,6 @@
             border-radius: 100px; padding: 14px 28px; font-size: 16px; font-weight: 600;
             text-decoration: none; border: 0; font-family: inherit; cursor: pointer;
         }
-        .cta[aria-disabled="true"] { opacity: 0.55; cursor: default; }
         .cta:focus-visible, a.wordmark:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
         @media (max-width: 760px) {
             body { background-attachment: scroll; }
@@ -60,8 +59,8 @@
         <p>watch for a reply from journals.sound@gmail.com, and check your spam folder if it isn't in your inbox.</p>
         <!-- MATT: a reply-time promise would go here, once you decide what to promise. Do not add one until then. -->
         <p id="uploadSlot" hidden>
-            <!-- MATT: set TRACK_UPLOAD_URL in the script below to the Dropbox file-request link. Until then this button is visible and does not navigate. -->
-            <a class="cta" id="uploadLink" href="#" aria-disabled="true">upload your track</a>
+            <!-- MATT: set TRACK_UPLOAD_URL in the script below to the Dropbox file-request link. The button stays hidden until that string is an https URL. -->
+            <a class="cta" id="uploadLink">upload your track</a>
         </p>
         <p><a class="cta" href="https://ig.me/m/journals.sound" rel="noopener">dm @journals.sound</a></p>
     </div>
@@ -72,17 +71,14 @@
 
     (function () {
         var upload = new URLSearchParams(window.location.search).get('upload') === '1';
-        if (!upload) return;
+        var url = String(TRACK_UPLOAD_URL || '').trim();
+        // Empty (or not an https URL) stays hidden, so the page never shows a dead button.
+        if (!upload || !/^https:\/\/\S+$/i.test(url)) return;
         var slot = document.getElementById('uploadSlot');
         var link = document.getElementById('uploadLink');
+        link.href = url;
+        link.setAttribute('rel', 'noopener');
         slot.hidden = false;
-        if (/^https:\/\/\S+$/i.test(TRACK_UPLOAD_URL)) {
-            link.href = TRACK_UPLOAD_URL;
-            link.setAttribute('rel', 'noopener');
-            link.removeAttribute('aria-disabled');
-        } else {
-            link.addEventListener('click', function (e) { e.preventDefault(); });
-        }
     })();
 </script>
 </body>
