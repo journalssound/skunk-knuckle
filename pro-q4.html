@@ -267,8 +267,12 @@
         @media (max-width: 720px) {
             section { padding: 40px 0; }
             .hero { padding: 98px 0 20px; }
-            .rack { padding: 10px; margin-top: 34px; }
-            .rack .wrapper-fig { display: none; }
+            .rack { padding: 10px; margin-top: 34px; grid-template-columns: minmax(0, 1fr); }
+            .rack .rack-pan { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; direction: rtl; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.4) transparent; }
+            .rack .rack-pan img { width: 760px; max-width: none; }
+            .rack .swipe-hint { display: block; margin: 8px 0 6px; }
+            .rack .wrapper-fig figcaption { position: static; display: inline-block; margin: 0 0 8px 2px; }
+            .panel-wrapper .shot-scroll { direction: rtl; }
             .rack .eq8 { width: 100%; }
             .showcase { padding: 14px; }
             .tab { padding: 9px 15px; font-size: 14px; }
@@ -321,7 +325,6 @@
             <a href="/mix">mix &amp; master</a>
             <a href="/store">store</a>
             <a href="/pro-q4">pro-q 4 bundle</a>
-            <a href="/metric-control" style="text-transform: none">Metric Control</a>
         </nav>
     </div>
 
@@ -340,8 +343,9 @@
 
             <div class="card rack hero-in" style="--d: 300ms">
                 <figure class="wrapper-fig">
-                    <img src="/assets/proq4/proq4-wrapper-dyn-spec.png" width="3792" height="660" alt="pro-q 4 wrapper in ableton live's device view: eq curve with pre+post analyzer, band controls with dyn and spec toggles, zero latency, 0 smp" fetchpriority="high" decoding="async">
                     <figcaption>pro-q 4 wrapper</figcaption>
+                    <div class="rack-pan"><img src="/assets/proq4/proq4-wrapper-dyn-spec.png" width="3792" height="660" alt="pro-q 4 wrapper in ableton live's device view: eq curve with pre+post analyzer, band controls with dyn and spec toggles under the stereo control, sc sidechain pill in the bottom bar, zero latency, 0 smp" fetchpriority="high" decoding="async"></div>
+                    <div class="swipe-hint" aria-hidden="true">&larr; swipe the device to pan</div>
                 </figure>
                 <figure class="eq8">
                     <img src="/assets/proq4/pro-eq8-active.png" width="1240" height="338" alt="pro-eq8: eight bands in an eq eight-style layout with an active curve and gray spectrum, phase set to zero, 0 smp" decoding="async">
@@ -371,13 +375,13 @@
                     <div class="stage">
                         <div class="shot-scroll" tabindex="0" aria-label="pro-q 4 wrapper screenshot, scrollable">
                             <div class="shot-stack shot-wrapper">
-                                <!-- the two files are mapped by what they show: -dyn-spec.png has the toggles idle, -default.png has dyn engaged -->
-                                <img class="is-on" data-view="default" src="/assets/proq4/proq4-wrapper-dyn-spec.png" width="3792" height="660" decoding="async" alt="pro-q 4 wrapper inline in the device view: eq curve with pre+post analyzer, a bell band selected, dyn and spec toggles idle, zero latency, 0 smp">
-                                <img data-view="dynspec" src="/assets/proq4/proq4-wrapper-default.png" width="3792" height="660" decoding="async" alt="pro-q 4 wrapper with dyn switched on for the selected band, showing auto threshold, attack and release controls, zero latency, 0 smp">
+                                <!-- the two files are mapped by what they show: -dyn-spec.png has the dyn and spec toggles idle under stereo, -default.png has dyn engaged and sc lit -->
+                                <img class="is-on" data-view="default" src="/assets/proq4/proq4-wrapper-dyn-spec.png" width="3792" height="660" decoding="async" alt="pro-q 4 wrapper inline in the device view: eq curve with pre+post analyzer, a bell band selected, dyn and spec toggles idle under the stereo control, sc sidechain pill in the bottom bar, zero latency, 0 smp">
+                                <img data-view="dynspec" src="/assets/proq4/proq4-wrapper-default.png" width="3792" height="660" decoding="async" alt="pro-q 4 wrapper with dyn switched on for the selected band, showing auto threshold, attack and release controls under the dyn and spec toggles, sc lit in the bottom bar, zero latency, 0 smp">
                             </div>
                         </div>
                     </div>
-                    <div class="swipe-hint" aria-hidden="true">swipe the device to pan &rarr;</div>
+                    <div class="swipe-hint" aria-hidden="true">&larr; swipe the device to pan</div>
                     <div class="show-meta">
                         <div>
                             <h3>pro-q 4 wrapper <span style="color: var(--ink-3); font-weight: 400;">v4.6.0</span></h3>
@@ -448,6 +452,7 @@
                         <tr><th scope="row">device size</th><td class="num">952 &times; 169 px</td><td class="num">620 &times; 169 px <span class="delta">&minus;35% width</span></td></tr>
                         <tr><th scope="row">default latency</th><td>zero latency, 0 smp</td><td>zero latency, 0 smp</td></tr>
                         <tr><th scope="row">layout</th><td>inline pro-q 4 display with dynamic &amp; spectral one-click toggles</td><td>ableton eq eight layout and 8 filter shapes, backed by pro-q 4's engine</td></tr>
+                        <tr><th scope="row">external sidechain</th><td>live 12 native routing, per band</td><td>none, like eq eight</td></tr>
                         <tr><th scope="row">channel modes</th><td>stereo / l-r / m-s</td><td>stereo / l-r / m-s</td></tr>
                         <tr><th scope="row">analyzer</th><td>pre+post</td><td>neutral gray fft</td></tr>
                         <tr><th scope="row">full pro-q 4 window</th><td>one click</td><td>one click</td></tr>
@@ -468,7 +473,7 @@
                 <article class="card feature reveal" style="--d: 70ms">
                     <span class="fnum">02</span>
                     <h3>dynamic &amp; spectral in one click.</h3>
-                    <p>the wrapper puts dyn and spec toggles right beside the selected band, so you can turn any of its 24 bands dynamic or spectral without opening the plugin.</p>
+                    <p>the wrapper puts dyn and spec toggles under the stereo control, so you can turn any of its 24 bands dynamic or spectral without opening the plugin.</p>
                 </article>
                 <article class="card feature reveal">
                     <span class="fnum">03</span>
@@ -523,7 +528,7 @@
                         <li><span><strong>ableton live 12 suite</strong>, which includes max for live</span></li>
                         <li><span><strong>your own licensed fabfilter pro-q 4</strong>, installed as vst3</span></li>
                     </ul>
-                    <p class="fine">external sidechain is not supported in v1.</p>
+                    <p class="fine">external sidechain is built into the wrapper through live 12's native routing. pro-eq8 has no sidechain, like eq eight.</p>
                 </div>
                 <div class="card faq reveal" style="--d: 70ms">
                     <details>
@@ -544,7 +549,7 @@
                     </details>
                     <details>
                         <summary>does external sidechain work?</summary>
-                        <div class="answer">not in v1. external sidechain is not supported in this release.</div>
+                        <div class="answer">yes, in pro-q 4 wrapper, with live 12's native external sidechain routing. press sc in the bottom bar, then pick the source (any track, a return, main, or an external input) and the tap point (pre fx, post fx or post mixer). sc lights while a source is routed. then select a dynamic or spectral band and switch on its external side chain button so the band reacts to that source. it stays at 0 smp, zero latency. pro-eq8 has no sidechain, like eq eight.</div>
                     </details>
                     <details>
                         <summary>which one should i use?</summary>
@@ -610,8 +615,8 @@
     (function () {
         var captions = {
             wrapper: {
-                'default': 'pro-q 4 inline in the device view. pre+post analyzer running, band controls on the right, zero latency at 0 smp.',
-                dynspec: 'one click on dyn and the selected band turns dynamic, with threshold, attack and release right there. spec sits beside it.'
+                'default': 'pro-q 4 inline in the device view. pre+post analyzer running, band controls on the right with dyn and spec under stereo, sc in the bottom bar, zero latency at 0 smp.',
+                dynspec: 'one click on dyn and the selected band turns dynamic, with threshold, attack and release right there. spec sits beside it, and sc is lit because an external sidechain source is routed.'
             },
             eq8: {
                 active: 'eight bands with an active curve over a neutral gray spectrum. filter shapes sit under each band, just like eq eight.',
