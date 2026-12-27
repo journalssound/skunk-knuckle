@@ -1,19 +1,25 @@
 /**
  * Download API - Cloudflare Pages Function
- * 
- * Serves sample pack downloads with signed URL verification.
- * 
+ *
+ * GET /api/download?file=...&session=...&expires=...&sig=...
+ *
+ * Streams a store file from R2 when the link is one we signed, has not
+ * expired, and names a file listed in _products.js.
+ *
  * Environment Variables Required:
- * - DOWNLOAD_SECRET: Secret for verifying signed URLs
+ * - DOWNLOAD_SECRET: Secret for verifying signed URLs (fails closed)
  * - SAMPLES_BUCKET: R2 bucket binding for file storage
  */
 
+import {
+  contentTypeForFileKey,
+  isAllowedFileKey,
+  verifyDownloadSignature,
+  json,
+} from './_products.js';
+
 export async function onRequestGet(context) {
   const { request, env } = context;
-
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-  };
 
   try {
     const url = new URL(request.url);
@@ -21,101 +27,56 @@ export async function onRequestGet(context) {
     const sessionId = url.searchParams.get('session');
     const expires = url.searchParams.get('expires');
     const signature = url.searchParams.get('sig');
-    
-    // Validate required params
-    if (!file || !sessionId || !expires || !signature) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid download link' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+
+    if (!file || !sessionId || !expires || !signature || !/^\d{1,16}$/.test(expires)) {
+      return json({ error: 'Invalid download link' }, 400);
     }
 
-    // Check expiration
-    if (Date.now() > parseInt(expires)) {
-      return new Response(
-        JSON.stringify({ error: 'Download link expired. Please check your email for a new link.' }),
-        { status: 410, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    // The key comes from the query string and goes to R2. Exact allowlist
+    // match only, checked before anything else looks at it.
+    if (!isAllowedFileKey(file)) {
+      return json({ error: 'Invalid download link' }, 403);
     }
 
-    // Verify signature
-    const isValid = await verifySignature(file, sessionId, expires, signature, env);
+    // Signature before expiry, so only links we really issued learn that
+    // they are expired.
+    const isValid = await verifyDownloadSignature(file, sessionId, expires, signature, env);
     if (!isValid) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid download link' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      return json({ error: 'Invalid download link' }, 403);
+    }
+
+    if (Date.now() > Number(expires)) {
+      return json(
+        { error: 'Download link expired. Request a fresh link from the page you downloaded from.' },
+        410
       );
     }
 
-    // Serve the file from R2
-    if (env.SAMPLES_BUCKET) {
-      const object = await env.SAMPLES_BUCKET.get(file);
-      
-      if (!object) {
-        return new Response(
-          JSON.stringify({ error: 'File not found' }),
-          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      const filename = file.split('/').pop();
-      
-      return new Response(object.body, {
-        headers: {
-          ...corsHeaders,
-          'Content-Type': 'application/zip',
-          'Content-Disposition': `attachment; filename="${filename}"`,
-          'Content-Length': object.size,
-          'Cache-Control': 'private, no-cache',
-        },
-      });
+    if (!env.SAMPLES_BUCKET) {
+      console.error('SAMPLES_BUCKET binding missing');
+      return json({ error: 'Download system not configured', help: 'R2 bucket binding required' }, 500);
     }
 
-    // Fallback if R2 not configured
-    return new Response(
-      JSON.stringify({ 
-        error: 'Download system not configured',
-        help: 'R2 bucket binding required'
-      }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    const object = await env.SAMPLES_BUCKET.get(file);
+    if (!object) {
+      console.error('Download object missing from R2:', file);
+      return json({ error: 'File not found' }, 404);
+    }
 
+    const filename = file.split('/').pop();
+    const headers = {
+      'Access-Control-Allow-Origin': '*',
+      'Content-Type': contentTypeForFileKey(file),
+      'Content-Disposition':
+        `attachment; filename="${filename.replace(/["\\]/g, '')}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+    };
+    if (object.size != null) headers['Content-Length'] = String(object.size);
+
+    return new Response(object.body, { status: 200, headers });
   } catch (error) {
     console.error('Download error:', error);
-    
-    return new Response(
-      JSON.stringify({ error: 'Download failed. Please try again or contact support.' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return json({ error: 'Download failed. Please try again or contact support.' }, 500);
   }
-}
-
-/**
- * Verify the HMAC signature of the download URL
- */
-async function verifySignature(file, sessionId, expires, providedSig, env) {
-  const secret = env.DOWNLOAD_SECRET;
-  if (!secret) {
-    // Fail closed. A default here would make every signed URL forgeable by
-    // anyone who can read this repo.
-    throw new Error('DOWNLOAD_SECRET is not configured');
-  }
-  
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  
-  const data = `${file}:${sessionId}:${expires}`;
-  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(data));
-  const expectedSig = btoa(String.fromCharCode(...new Uint8Array(signature)))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-  
-  return expectedSig === providedSig;
 }

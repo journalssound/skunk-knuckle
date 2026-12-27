@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metric Control — Free Phone Remote for ADPTR Metric AB | journals.</title>
+    <meta name="description" content="Metric Control is a free phone remote for ADPTR Metric AB. Switch A/B, references, cues, mono, and band solo from the sweet spot. No phone app, no account. macOS VST3 / AU and Windows Ableton Live." />
+    <meta property="og:title" content="Metric Control — Free Phone Remote for ADPTR Metric AB" />
+    <meta property="og:description" content="Switch A/B, cues, mono, and band solo from the sweet spot. Free download for macOS (VST3 / AU) and Windows (Ableton Live)." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://journals-studio.com/metric-control" />
+    <meta property="og:image" content="https://journals-studio.com/og-card.png?v=12" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="1200" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Metric Control — Free Phone Remote for ADPTR Metric AB" />
+    <meta name="twitter:description" content="Switch A/B, cues, mono, and band solo from the sweet spot. Free download for macOS and Windows." />
+    <meta name="twitter:image" content="https://journals-studio.com/og-card.png?v=12" />
+    <link rel="canonical" href="https://journals-studio.com/metric-control" />
+    <meta name="theme-color" content="#4A90E2" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2076925979518264');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=2076925979518264&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+    <style>
+        /*
+         * Typography: this page is Title Case / sentence case on purpose.
+         * Do NOT add `text-transform: lowercase` to html or body here.
+         * "Metric Control" is always written exactly like that.
+         */
+        :root {
+            --ease: cubic-bezier(.2, .7, .1, 1);
+            --dur: 260ms;
+            --glass: rgba(255, 255, 255, 0.14);
+            --glass-hi: rgba(255, 255, 255, 0.2);
+            --line: rgba(255, 255, 255, 0.25);
+            --ink: #fff;
+            --ink-2: rgba(255, 255, 255, 0.88);
+            --ink-3: rgba(255, 255, 255, 0.74);
+            --warm: #FFE3CC;
+            --btn-ink: #E0651C;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { height: 100%; background: #4A90E2; overflow-x: hidden; scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', sans-serif;
+            min-height: 100%; min-height: 100dvh;
+            background: linear-gradient(180deg, #4A90E2 0%, #6CAFE3 25%, #89C4E8 40%, #FF9F5C 75%, #FF7A42 90%, #E67E22 100%);
+            position: relative; overflow-x: hidden;
+            width: 100%; max-width: 100vw; color: var(--ink); -webkit-font-smoothing: antialiased;
+            text-shadow: 0 1px 14px rgba(20, 50, 90, 0.14);
+        }
+
+        /* clouds */
+        .cloud { position: absolute; left: 0; background: rgba(255,255,255,0.3); border-radius: 100px; opacity: 0.4; filter: contrast(150%) brightness(120%); pointer-events: none; z-index: 1; will-change: transform; }
+        .cloud::before { content: ''; position: absolute; background: rgba(255,255,255,0.3); border-radius: 100px; }
+        .cloud1 { width: 120px; height: 40px; top: 5%; animation: drift 45s linear infinite; }
+        .cloud1::before { width: 60px; height: 50px; top: -25px; left: 20px; }
+        .cloud2 { width: 80px; height: 35px; top: 26%; animation: drift 60s linear infinite; animation-delay: -20s; }
+        .cloud2::before { width: 50px; height: 40px; top: -20px; right: 15px; }
+        .cloud3 { width: 100px; height: 30px; top: 51%; animation: drift 50s linear infinite; animation-delay: -35s; }
+        .cloud3::before { width: 45px; height: 35px; top: -15px; left: 30px; }
+        .cloud4 { width: 140px; height: 45px; top: 77%; animation: drift 55s linear infinite; animation-delay: -10s; }
+        .cloud4::before { width: 70px; height: 55px; top: -28px; right: 25px; }
+        @keyframes drift { from { transform: translate3d(-220px, 0, 0); } to { transform: translate3d(100vw, 0, 0); } }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 10; width: 100%; }
+
+        /* menu: same as index.html / store.html */
+        .top-left-controls { position: fixed; top: 18px; left: 18px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .menu-button { cursor: pointer; border: 0; -webkit-appearance: none; display: block; padding: 14px; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 28px; transition: all 0.3s ease; }
+        .menu-icon { display: flex; flex-direction: column; gap: 4px; width: 20px; }
+        .menu-icon span { display: block; width: 100%; height: 2px; background-color: #fff; transition: all 0.3s ease; }
+        .menu-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        .menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 999; display: none; opacity: 0; transition: opacity 0.3s ease; text-shadow: none; }
+        .menu-overlay.active { display: flex; opacity: 1; overflow-y: auto; }
+        .menu-content { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+        .menu-content a { display: block; color: #fff; text-decoration: none; font-size: 24px; margin: 20px 0; opacity: 0.8; transition: all 0.3s ease; white-space: nowrap; }
+        .menu-content a:hover { opacity: 1; transform: scale(1.1); }
+
+        /* shared */
+        .card {
+            background: var(--glass); border: 1px solid var(--line); border-radius: 22px;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 18px 50px rgba(30, 60, 110, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        section { padding: 56px 0; }
+        .sechead { font-size: clamp(27px, 3.6vw, 40px); font-weight: 400; letter-spacing: -0.7px; margin-bottom: 10px; }
+        .secsub { font-size: 16.5px; color: var(--ink-2); margin-bottom: 30px; line-height: 1.55; }
+        .center { text-align: center; }
+        .center .secsub { margin-left: auto; margin-right: auto; max-width: 620px; }
+        a { color: inherit; }
+        :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+        .pill {
+            display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0.02em;
+            background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.34);
+            border-radius: 100px; padding: 6px 14px; color: var(--ink);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        }
+        .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warm); box-shadow: 0 0 0 3px rgba(255, 227, 204, 0.25); flex-shrink: 0; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            background: #fff; color: var(--btn-ink); border: none; border-radius: 100px;
+            padding: 15px 28px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit;
+            text-decoration: none; text-shadow: none; white-space: nowrap;
+            box-shadow: 0 10px 30px rgba(190, 80, 20, 0.22), inset 0 -2px 0 rgba(224, 101, 28, 0.08);
+            transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), opacity var(--dur) var(--ease);
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(190, 80, 20, 0.3), inset 0 -2px 0 rgba(224, 101, 28, 0.08); }
+        .btn:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+        .btn:disabled { opacity: 0.62; cursor: progress; }
+
+        /* scroll reveal: only active once JS opts in, so content is never stuck hidden */
+        .js-reveal .reveal { opacity: 0; transform: translate3d(0, 18px, 0); will-change: opacity, transform; }
+        .js-reveal .reveal.is-in { opacity: 1; transform: none; transition: opacity 560ms var(--ease), transform 560ms var(--ease); transition-delay: var(--d, 0ms); }
+        @keyframes heroIn { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+        .js-reveal .hero-in { animation: heroIn 640ms var(--ease) both; animation-delay: var(--d, 0ms); }
+
+        /* hero */
+        .hero { padding: 116px 0 30px; text-align: center; }
+        .hero h1 { font-size: clamp(44px, 7.4vw, 82px); font-weight: 400; letter-spacing: -2px; line-height: 1.02; margin: 22px auto 18px; text-shadow: 0 2px 22px rgba(0,0,0,0.1); }
+        .hero .lede { font-size: clamp(16.5px, 1.6vw, 19px); color: var(--ink-2); line-height: 1.55; max-width: 600px; margin: 0 auto 32px; }
+
+        /* email gate */
+        .gate { max-width: 560px; margin: 0 auto; padding: 24px; text-align: left; position: relative; }
+        .gate-form, .gate-ready { transition: opacity 220ms var(--ease), transform 220ms var(--ease); }
+        .gate-form.is-leaving { opacity: 0; transform: translate3d(0, -8px, 0); }
+        .gate-ready[hidden], .gate-form[hidden] { display: none; }
+        @keyframes gateIn { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.985); } to { opacity: 1; transform: none; } }
+        .gate-ready { animation: gateIn 420ms var(--ease) both; text-align: center; }
+        .gate legend, .gate .flabel { font-size: 13px; color: var(--ink-3); margin-bottom: 9px; display: block; }
+        .gate fieldset { border: 0; margin-bottom: 16px; }
+        .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; border-radius: 100px; background: rgba(255,255,255,0.14); border: 1px solid var(--line); }
+        .seg label {
+            display: block; text-align: center; padding: 11px 10px; border-radius: 100px; font-size: 14.5px; color: var(--ink-2); cursor: pointer;
+            transition: background var(--dur) var(--ease), color var(--dur) var(--ease); white-space: nowrap;
+        }
+        .seg label:hover { color: #fff; }
+        .seg input:checked + label { background: #fff; color: var(--btn-ink); font-weight: 600; text-shadow: none; }
+        .seg input:focus-visible + label { outline: 2px solid #fff; outline-offset: 3px; }
+        .gate .row { display: flex; gap: 10px; }
+        .gate input[type="email"] {
+            flex: 1; min-width: 0; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32); border-radius: 100px;
+            padding: 14px 20px; font-size: 16px; color: #fff; font-family: inherit; outline: none;
+            transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+        }
+        .gate input[type="email"]::placeholder { color: rgba(255,255,255,0.62); }
+        .gate input[type="email"]:focus { border-color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.22); }
+        .gate .hint { min-height: 20px; font-size: 13.5px; color: #fff; margin-top: 12px; }
+        .gate .fine { font-size: 12.5px; color: var(--ink-3); line-height: 1.55; margin-top: 4px; }
+        .ready-badge { width: 46px; height: 46px; border-radius: 50%; margin: 2px auto 14px; display: grid; place-items: center; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5); }
+        .ready-badge svg { width: 20px; height: 20px; }
+        .gate-ready h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.3px; margin-bottom: 6px; }
+        .gate-ready .ready-note { font-size: 14.5px; color: var(--ink-2); line-height: 1.55; margin-bottom: 18px; overflow-wrap: anywhere; }
+        .ready-downloads { display: grid; gap: 10px; }
+        .ready-downloads .btn { width: 100%; flex-direction: column; gap: 2px; padding: 13px 20px; white-space: normal; }
+        .ready-downloads .btn small { font-size: 12px; font-weight: 500; opacity: 0.75; }
+        .ready-alt { font-size: 14px; color: var(--ink-2); margin-top: 14px; }
+        .ready-alt a { color: #fff; text-underline-offset: 3px; }
+        .ready-fine { font-size: 12.5px; color: var(--ink-3); margin-top: 12px; }
+
+        /* showcase */
+        .showcase { padding: 22px; }
+        .show-top { display: flex; justify-content: center; margin-bottom: 22px; }
+        .tabs { display: inline-flex; padding: 5px; gap: 4px; border-radius: 100px; background: rgba(255,255,255,0.14); border: 1px solid var(--line); }
+        .tab {
+            border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 15px;
+            padding: 10px 20px; border-radius: 100px; cursor: pointer; text-shadow: inherit;
+            transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+        }
+        .tab:hover { color: #fff; }
+        .tab[aria-selected="true"] { background: #fff; color: var(--btn-ink); font-weight: 600; text-shadow: none; }
+        .panel[hidden] { display: none; }
+        @keyframes panelIn { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+        .panel { animation: panelIn var(--dur) var(--ease) both; }
+
+        .phone-view { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 44px; align-items: center; padding: 8px 26px 12px; }
+        .phone {
+            width: 290px; padding: 10px; border-radius: 46px; position: relative;
+            background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 30px 70px rgba(20, 40, 80, 0.3), inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+        .phone-screen { position: relative; border-radius: 36px; overflow: hidden; background: #0f1014; aspect-ratio: 390 / 844; }
+        .phone-screen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .phone-screen { --t: 6.2; --h: 15.6; }
+        .focus-ring {
+            position: absolute; left: 2.2%; width: 95.6%; top: calc(var(--t) * 1%); height: calc(var(--h) * 1%); border-radius: 18px; pointer-events: none;
+            border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(8, 10, 16, 0.3), 0 6px 22px rgba(0, 0, 0, 0.35);
+            transition: top 380ms var(--ease), height 380ms var(--ease);
+        }
+        .dim { position: absolute; left: 0; right: 0; background: rgba(8, 10, 16, 0.5); pointer-events: none; transition: top 380ms var(--ease), height 380ms var(--ease); }
+        .dim-top { top: 0; height: calc(var(--t) * 1%); }
+        .dim-bottom { top: calc((var(--t) + var(--h)) * 1%); bottom: 0; }
+        .callouts { display: grid; gap: 8px; }
+        .callouts-title { font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+        .callout {
+            width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer; text-shadow: inherit;
+            padding: 14px 18px; border-radius: 16px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18);
+            transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+        }
+        .callout:hover { background: rgba(255,255,255,0.14); }
+        .callout[aria-pressed="true"] { background: rgba(255,255,255,0.24); border-color: rgba(255,255,255,0.62); }
+        .callout .ct { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16.5px; font-weight: 500; }
+        .callout .ct::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.4); flex-shrink: 0; transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+        .callout[aria-pressed="true"] .ct::after { background: var(--warm); box-shadow: 0 0 0 4px rgba(255, 227, 204, 0.25); }
+        .callout .cd { display: none; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); margin-top: 7px; }
+        .callout[aria-pressed="true"] .cd { display: block; animation: panelIn var(--dur) var(--ease) both; }
+
+        .setup-view { padding: 0 6px 6px; }
+        .window { max-width: 860px; margin: 0 auto; border-radius: 16px; overflow: hidden; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.45); box-shadow: 0 30px 70px rgba(20, 40, 80, 0.3); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .window-bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; }
+        .window-bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.55); }
+        .window-bar span { margin-left: 10px; font-size: 12.5px; color: var(--ink-2); }
+        .window img { display: block; width: 100%; height: auto; }
+        .setup-caption { text-align: center; font-size: 15px; color: var(--ink-2); line-height: 1.55; max-width: 620px; margin: 20px auto 6px; }
+
+        /* controls grid */
+        .controls { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+        .control { grid-column: span 2; padding: 28px 28px 26px; transition: transform var(--dur) var(--ease), background var(--dur) var(--ease); }
+        .control.wide { grid-column: span 3; }
+        .control:hover { transform: translate3d(0, -3px, 0); background: var(--glass-hi); }
+        .control .tag { font-size: 12.5px; letter-spacing: 0.06em; color: var(--warm); margin-bottom: 14px; display: block; }
+        .control h3 { font-size: 21px; font-weight: 500; letter-spacing: -0.3px; margin-bottom: 9px; }
+        .control p { font-size: 15.5px; color: var(--ink-2); line-height: 1.58; }
+        .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+        .key { font-size: 12.5px; padding: 5px 11px; border-radius: 9px; background: rgba(18, 22, 34, 0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff; text-shadow: none; }
+        .key.on { background: #FFCB6B; border-color: #FFCB6B; color: #2a2112; font-weight: 600; }
+
+        /* steps */
+        .steps { display: grid; grid-template-columns: repeat(3, 1fr); overflow: hidden; }
+        .step { padding: 30px 28px; }
+        .step + .step { border-left: 1px solid rgba(255,255,255,0.2); }
+        .step .n { display: block; font-size: 34px; font-weight: 300; letter-spacing: -1px; color: var(--warm); line-height: 1; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+        .step h3 { font-size: 18.5px; font-weight: 500; margin-bottom: 8px; letter-spacing: -0.2px; line-height: 1.3; }
+        .step p { font-size: 15px; color: var(--ink-2); line-height: 1.58; }
+
+        /* requirements + faq */
+        .reqfaq { display: grid; grid-template-columns: 0.86fr 1.14fr; gap: 20px; align-items: start; }
+        .reqs { padding: 28px 28px 24px; }
+        .reqs h3 { font-size: 19px; font-weight: 500; margin-bottom: 16px; letter-spacing: -0.2px; }
+        .reqs ul { list-style: none; display: grid; gap: 14px; }
+        .reqs li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+        .reqs li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--warm); margin-top: 8px; box-shadow: 0 0 0 4px rgba(255, 227, 204, 0.2); }
+        .reqs li strong { color: #fff; font-weight: 500; }
+        .reqs .fine { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 13.5px; color: var(--ink-3); line-height: 1.55; }
+        .faq { padding: 8px 26px; }
+        .faq details { border-bottom: 1px solid rgba(255,255,255,0.18); }
+        .faq details:last-child { border-bottom: 0; }
+        .faq summary { list-style: none; cursor: pointer; padding: 19px 2px; font-size: 16.5px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-radius: 8px; }
+        .faq summary::-webkit-details-marker { display: none; }
+        .faq summary::after { content: ''; flex-shrink: 0; width: 9px; height: 9px; border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff; transform: translateY(-3px) rotate(45deg); transition: transform var(--dur) var(--ease); }
+        .faq details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+        .faq .answer { padding: 0 2px 20px; font-size: 15px; color: var(--ink-2); line-height: 1.6; max-width: 62ch; }
+        @keyframes answerIn { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: none; } }
+        .faq details[open] .answer { animation: answerIn var(--dur) var(--ease) both; }
+
+        /* bottom cta */
+        .cta { padding: 48px 30px 36px; text-align: center; }
+        .cta h2 { font-size: clamp(30px, 4.6vw, 48px); font-weight: 400; letter-spacing: -1.1px; margin-bottom: 12px; }
+        .cta p.sub { font-size: 16.5px; color: var(--ink-2); margin: 0 auto 28px; max-width: 540px; line-height: 1.55; }
+        .cta .gate { background: rgba(255,255,255,0.1); box-shadow: none; }
+
+        footer { padding: 34px 0 56px; text-align: center; font-size: 14px; color: rgba(255,255,255,0.8); }
+        footer a { color: rgba(255,255,255,0.9); }
+        .legal { max-width: 740px; margin: 0 auto 22px; font-size: 12.5px; line-height: 1.6; color: rgba(255,255,255,0.78); }
+
+        @media (max-width: 900px) {
+            .controls { grid-template-columns: repeat(2, 1fr); }
+            .control, .control.wide { grid-column: span 1; }
+            .control:last-child { grid-column: span 2; }
+            .reqfaq { grid-template-columns: 1fr; }
+            .phone-view { gap: 28px; padding: 4px 8px 8px; }
+        }
+        @media (max-width: 720px) {
+            section { padding: 40px 0; }
+            .hero { padding: 96px 0 16px; }
+            .pill { font-size: 12px; padding: 6px 12px; }
+            .gate { padding: 18px; }
+            .gate .row { flex-direction: column; }
+            .gate .btn { width: 100%; }
+            .seg label { font-size: 13.5px; padding: 11px 4px; }
+            .showcase { padding: 14px; }
+            .tab { padding: 9px 15px; font-size: 14px; }
+            .phone-view { grid-template-columns: 1fr; justify-items: center; padding: 0; }
+            .phone { width: min(270px, 78vw); }
+            .callouts { width: 100%; }
+            .controls { grid-template-columns: 1fr; }
+            .control, .control.wide, .control:last-child { grid-column: span 1; padding: 24px 22px; }
+            .steps { grid-template-columns: 1fr; }
+            .step { padding: 24px 22px; display: grid; grid-template-columns: auto 1fr; column-gap: 18px; }
+            .step .n { grid-row: span 2; margin-bottom: 0; }
+            .step + .step { border-left: 0; border-top: 1px solid rgba(255,255,255,0.2); }
+            .faq { padding: 4px 18px; }
+            .cta { padding: 36px 16px 22px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .cloud1 { transform: translate3d(12vw, 0, 0); }
+            .cloud2 { transform: translate3d(68vw, 0, 0); }
+            .cloud3 { transform: translate3d(34vw, 0, 0); }
+            .cloud4 { transform: translate3d(80vw, 0, 0); }
+            .js-reveal .reveal, .js-reveal .hero-in { opacity: 1 !important; transform: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="cloud cloud3"></div>
+    <div class="cloud cloud4"></div>
+
+    <div class="top-left-controls">
+        <button type="button" class="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="menuOverlay">
+            <div class="menu-icon"><span></span><span></span><span></span></div>
+        </button>
+    </div>
+    <div class="menu-overlay" id="menuOverlay">
+        <nav class="menu-content">
+            <a href="/">home</a>
+            <a href="/mix">mix &amp; master</a>
+            <a href="/store">store</a>
+            <a href="/pro-q4">pro-q 4 bundle</a>
+            <a href="/metric-control" style="text-transform: none">Metric Control</a>
+        </nav>
+    </div>
+
+    <main>
+    <header class="hero">
+        <div class="container">
+            <div class="pill hero-in"><span class="dot"></span>Free Download &middot; macOS VST3 / AU &amp; Windows Live</div>
+            <h1 class="hero-in" style="--d: 60ms">Metric Control</h1>
+            <p class="lede hero-in" style="--d: 120ms">A free phone remote for ADPTR Metric AB. Switch A/B, cues, mono, and band solo from the sweet spot &mdash; no phone app, no account.</p>
+
+            <div class="card gate hero-in" style="--d: 200ms" data-gate id="download">
+                <form class="gate-form" novalidate>
+                    <fieldset>
+                        <legend>Choose Your Platform</legend>
+                        <div class="seg">
+                            <input class="sr-only" type="radio" name="platform-hero" id="ph-mac" value="macos" checked>
+                            <label for="ph-mac">macOS (VST3 / AU)</label>
+                            <input class="sr-only" type="radio" name="platform-hero" id="ph-win" value="windows">
+                            <label for="ph-win">Windows (Ableton Live)</label>
+                        </div>
+                    </fieldset>
+                    <label class="flabel" for="email-hero">Email Address</label>
+                    <div class="row">
+                        <input type="email" id="email-hero" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
+                        <button type="submit" class="btn">Get Free Download</button>
+                    </div>
+                    <div class="hint" role="status" aria-live="polite"></div>
+                    <p class="fine">Your download appears right here, and we email you a backup link. We may also send the occasional release note from journals. Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+                </form>
+                <div class="gate-ready" hidden></div>
+            </div>
+        </div>
+    </header>
+
+    <section id="showcase">
+        <div class="container">
+            <div class="center reveal">
+                <h2 class="sechead">Your Phone Is the Remote</h2>
+                <p class="secsub">Stay in the sweet spot and compare with your thumb. Everything below is the real interface.</p>
+            </div>
+
+            <div class="card showcase reveal">
+                <div class="show-top">
+                    <div class="tabs" role="tablist" aria-label="Showcase view">
+                        <button class="tab" role="tab" id="tab-phone" aria-controls="panel-phone" aria-selected="true">Phone Remote</button>
+                        <button class="tab" role="tab" id="tab-setup" aria-controls="panel-setup" aria-selected="false" tabindex="-1">2-Minute Setup</button>
+                    </div>
+                </div>
+
+                <div class="panel" role="tabpanel" id="panel-phone" aria-labelledby="tab-phone">
+                    <div class="phone-view">
+                        <div class="phone">
+                            <div class="phone-screen">
+                                <img src="/assets/metric-control/phone-remote.png" width="780" height="1688" alt="Metric Control phone remote: A and B buttons, Loudness match, Match all, References 1 to 4, Cue 1 to 4, Stereo, Mono, Left, Right, Sides, band solo presets, and filter slopes from 12 to 48 dB">
+                                <div class="dim dim-top" aria-hidden="true"></div>
+                                <div class="dim dim-bottom" aria-hidden="true"></div>
+                                <div class="focus-ring" aria-hidden="true"></div>
+                            </div>
+                        </div>
+                        <div class="callouts" role="group" aria-label="Remote controls">
+                            <p class="callouts-title">Tap a control to find it on the remote</p>
+                            <button type="button" class="callout" aria-pressed="true" data-top="6.2" data-height="15.6">
+                                <span class="ct">A / B</span>
+                                <span class="cd">Switch between your mix and your reference from the listening position instead of the mouse.</span>
+                            </button>
+                            <button type="button" class="callout" aria-pressed="false" data-top="21.4" data-height="6.8">
+                                <span class="ct">Loudness Match</span>
+                                <span class="cd">Loudness Match and Match All let you audition references at your mix's loudness.</span>
+                            </button>
+                            <button type="button" class="callout" aria-pressed="false" data-top="28.6" data-height="20.2">
+                                <span class="ct">References &amp; Cues</span>
+                                <span class="cd">Switch reference slots 1&ndash;4 and cue points 1&ndash;4. Hold a slot to name it.</span>
+                            </button>
+                            <button type="button" class="callout" aria-pressed="false" data-top="49.3" data-height="14.9">
+                                <span class="ct">Listen</span>
+                                <span class="cd">Stereo, Mono, Left, Right, or Sides, with an In Place toggle.</span>
+                            </button>
+                            <button type="button" class="callout" aria-pressed="false" data-top="64.6" data-height="35.4">
+                                <span class="ct">Band Solo</span>
+                                <span class="cd">Solo Sub, Bass, Low Mid, Mid, or High, with 12, 24, 36, or 48 dB filter slopes.</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel" role="tabpanel" id="panel-setup" aria-labelledby="tab-setup" hidden>
+                    <div class="setup-view">
+                        <div class="window">
+                            <div class="window-bar"><i></i><i></i><i></i><span>Metric Control Setup</span></div>
+                            <img src="/assets/metric-control/setup-guide.png" width="1280" height="800" alt="Metric Control setup guide showing step 1, Install it on this computer, and step 2, Turn it on in Live, both marked Done">
+                        </div>
+                        <p class="setup-caption">The built-in setup guide walks you through each step and marks it done as you go. Nothing is installed on your phone.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="controls">
+        <div class="container">
+            <div class="center reveal">
+                <h2 class="sechead">Every Control, One Thumb Away</h2>
+                <p class="secsub">The comparisons you make all day, without walking back to the mouse.</p>
+            </div>
+            <div class="controls">
+                <article class="card control wide reveal">
+                    <span class="tag">Compare</span>
+                    <h3>A/B &amp; Loudness Match</h3>
+                    <p>Switch between your mix and the reference from the listening position. Loudness Match and Match All let you audition references at your mix's loudness.</p>
+                    <div class="keys" aria-hidden="true"><span class="key on">A</span><span class="key">B</span><span class="key">Loudness match</span><span class="key">Match all</span></div>
+                </article>
+                <article class="card control wide reveal" style="--d: 70ms">
+                    <span class="tag">Navigate</span>
+                    <h3>References &amp; Cues</h3>
+                    <p>Switch reference slots 1&ndash;4 and cue points 1&ndash;4. Hold a slot to name it, so you always know which track you're hearing.</p>
+                    <div class="keys" aria-hidden="true"><span class="key on">1</span><span class="key">2</span><span class="key">3</span><span class="key">4</span><span class="key">Cue</span></div>
+                </article>
+                <article class="card control reveal">
+                    <span class="tag">Monitor</span>
+                    <h3>Listen Modes</h3>
+                    <p>Stereo, Mono, Left, Right, or Sides, with an In Place toggle.</p>
+                    <div class="keys" aria-hidden="true"><span class="key on">Stereo</span><span class="key">Mono</span><span class="key">Left</span><span class="key">Right</span><span class="key">Sides</span></div>
+                </article>
+                <article class="card control reveal" style="--d: 70ms">
+                    <span class="tag">Focus</span>
+                    <h3>Band Solo</h3>
+                    <p>Solo Sub, Bass, Low Mid, Mid, or High, with 12, 24, 36, or 48 dB slopes.</p>
+                    <div class="keys" aria-hidden="true"><span class="key">Sub</span><span class="key">Bass</span><span class="key">Low Mid</span><span class="key">Mid</span><span class="key">High</span></div>
+                </article>
+                <article class="card control reveal" style="--d: 140ms">
+                    <span class="tag">Private</span>
+                    <h3>Local Wi-Fi Only</h3>
+                    <p>Runs on your local network on port 8738 and sends nothing to the internet. Works as a Home Screen web app on iPhone and Android.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="setup">
+        <div class="container">
+            <div class="center reveal">
+                <h2 class="sechead">Set Up in Three Steps</h2>
+                <p class="secsub">About two minutes, and nothing to install on your phone.</p>
+            </div>
+            <div class="card steps reveal">
+                <div class="step">
+                    <span class="n">01</span>
+                    <h3>Install &amp; load Metric Control</h3>
+                    <p>Run the macOS installer for the VST3 and Audio Unit plug-in, or add the Control Surface to Ableton Live on Windows.</p>
+                </div>
+                <div class="step">
+                    <span class="n">02</span>
+                    <h3>Click Setup for QR code</h3>
+                    <p>Setup shows a QR code that points your phone at Metric Control on your own network.</p>
+                </div>
+                <div class="step">
+                    <span class="n">03</span>
+                    <h3>Scan on phone &amp; Add to Home Screen</h3>
+                    <p>Scan it on the same Wi-Fi, then add it to your Home Screen so the remote is one tap away.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq">
+        <div class="container">
+            <div class="center reveal">
+                <h2 class="sechead">Requirements &amp; Questions</h2>
+                <p class="secsub">What you need before you download, and what to expect after.</p>
+            </div>
+            <div class="reqfaq">
+                <div class="card reqs reveal">
+                    <h3>What You Need</h3>
+                    <ul>
+                        <li><span><strong>Your own licensed ADPTR Metric AB</strong> (VST3 or AU), sold separately</span></li>
+                        <li><span><strong>An iPhone or Android phone</strong> on the same Wi-Fi as your computer</span></li>
+                        <li><span><strong>macOS 11 or later</strong> for the VST3 and Audio Unit plug-in, tested in Ableton Live 12</span></li>
+                        <li><span>or <strong>Windows 10 / 11</strong> with Ableton Live 11 or 12 for the Control Surface</span></li>
+                    </ul>
+                    <p class="fine">Pro Tools is not supported in this release.</p>
+                </div>
+                <div class="card faq reveal" style="--d: 70ms">
+                    <details>
+                        <summary>What's the difference between the macOS and Windows downloads?</summary>
+                        <div class="answer">On macOS you get an installer (.pkg, about 4.2 MB) with a Universal VST3 and Audio Unit plug-in for macOS 11 or later. On Windows you get an Ableton Live Control Surface (.zip, about 120 KB) for Windows 10 or 11 with Live 11 or 12. Both give you the same phone remote.</div>
+                    </details>
+                    <details>
+                        <summary>Do I need ADPTR Metric AB?</summary>
+                        <div class="answer">Yes. Metric Control is a remote for ADPTR Metric AB, so you need your own licensed copy (VST3 or AU). It is sold separately and is not included.</div>
+                    </details>
+                    <details>
+                        <summary>Is anything installed on my phone?</summary>
+                        <div class="answer">No. Nothing is installed on your phone and no account is required. The remote opens in your phone's browser, and you can add it to your Home Screen on iPhone or Android.</div>
+                    </details>
+                    <details>
+                        <summary>Does it send anything to the internet?</summary>
+                        <div class="answer">No. Metric Control runs on your local network on port 8738 and sends nothing to the internet. Your phone and computer just need to be on the same Wi-Fi.</div>
+                    </details>
+                    <details>
+                        <summary>Does it work in Pro Tools?</summary>
+                        <div class="answer">Not in this release. On macOS the plug-in is VST3 and Audio Unit and was tested in Ableton Live 12. Pro Tools is not supported.</div>
+                    </details>
+                    <details>
+                        <summary>Why do you ask for my email?</summary>
+                        <div class="answer">So we can send you a backup download link and let you know when there is an update. Metric Control itself is free, and your download appears on this page as soon as you submit the form.</div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="get">
+        <div class="container">
+            <div class="card cta reveal">
+                <h2>Get Metric Control Free</h2>
+                <p class="sub">Enter your email and the download is ready on this page in seconds. macOS and Windows are both included.</p>
+                <div class="card gate" data-gate>
+                    <form class="gate-form" novalidate>
+                        <fieldset>
+                            <legend>Choose Your Platform</legend>
+                            <div class="seg">
+                                <input class="sr-only" type="radio" name="platform-bottom" id="pb-mac" value="macos" checked>
+                                <label for="pb-mac">macOS (VST3 / AU)</label>
+                                <input class="sr-only" type="radio" name="platform-bottom" id="pb-win" value="windows">
+                                <label for="pb-win">Windows (Ableton Live)</label>
+                            </div>
+                        </fieldset>
+                        <label class="flabel" for="email-bottom">Email Address</label>
+                        <div class="row">
+                            <input type="email" id="email-bottom" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
+                            <button type="submit" class="btn">Get Free Download</button>
+                        </div>
+                        <div class="hint" role="status" aria-live="polite"></div>
+                        <p class="fine">We email you a backup link and may send the occasional release note from journals. Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+                    </form>
+                    <div class="gate-ready" hidden></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p class="legal">Metric Control is not affiliated with, endorsed by, or sponsored by ADPTR Audio, Plugin Alliance, or Ableton. Product and company names are the trademarks of their owners and are used only to describe compatibility.</p>
+            journals. &middot; <a href="/mix">Mix &amp; Master</a> &middot; <a href="/store">Store</a> &middot; <a href="/privacy">Privacy</a>
+        </div>
+    </footer>
+
+<script>
+    // Scroll reveals. Content is only ever hidden after this script opts in,
+    // and everything is forced visible shortly after load regardless, so a
+    // screenshot tool or a stalled observer can never leave a blank section.
+    (function () {
+        var root = document.documentElement;
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var items = [].slice.call(document.querySelectorAll('.reveal'));
+        function showAll() { items.forEach(function (el) { el.classList.add('is-in'); }); }
+        if (reduce || !('IntersectionObserver' in window)) return;
+        root.classList.add('js-reveal');
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+            });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+        items.forEach(function (el) { io.observe(el); });
+        window.addEventListener('load', function () { setTimeout(showAll, 2600); });
+        setTimeout(showAll, 6000);
+        window.addEventListener('beforeprint', showAll);
+    })();
+
+    // Showcase tabs + phone callouts
+    (function () {
+        var tabs = [].slice.call(document.querySelectorAll('.tab'));
+        var panels = [].slice.call(document.querySelectorAll('.panel'));
+        function selectTab(tab, focus) {
+            tabs.forEach(function (t) {
+                var on = t === tab;
+                t.setAttribute('aria-selected', String(on));
+                t.tabIndex = on ? 0 : -1;
+            });
+            panels.forEach(function (p) { p.hidden = p.id !== tab.getAttribute('aria-controls'); });
+            if (focus) tab.focus();
+        }
+        tabs.forEach(function (tab, i) {
+            tab.addEventListener('click', function () { selectTab(tab); });
+            tab.addEventListener('keydown', function (e) {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                e.preventDefault();
+                selectTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+            });
+        });
+
+        var screen = document.querySelector('.phone-screen');
+        var callouts = [].slice.call(document.querySelectorAll('.callout'));
+        callouts.forEach(function (c) {
+            c.addEventListener('click', function () {
+                callouts.forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); });
+                screen.style.setProperty('--t', c.getAttribute('data-top'));
+                screen.style.setProperty('--h', c.getAttribute('data-height'));
+            });
+        });
+    })();
+
+    // Email-gated free download
+    (function () {
+        var gates = [].slice.call(document.querySelectorAll('[data-gate]'));
+        var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        function el(tag, className, text) {
+            var node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text != null) node.textContent = text;
+            return node;
+        }
+
+        // Only ever link to our own signed download endpoint.
+        function safeUrl(url) {
+            return typeof url === 'string' && url.indexOf('/api/download?') === 0 ? url : null;
+        }
+
+        function buildReady(data) {
+            var frag = document.createDocumentFragment();
+            var badge = el('div', 'ready-badge');
+            badge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+            frag.appendChild(badge);
+
+            var title = el('h3', null, 'Instant Download Ready');
+            title.tabIndex = -1;
+            frag.appendChild(title);
+
+            frag.appendChild(el('p', 'ready-note', data.emailSent
+                ? 'Your Metric Control download is ready. We also sent the link to ' + data.email + '.'
+                : 'Your Metric Control download is ready. We could not send the backup email just now, so please download it here.'));
+
+            var downloads = (data.downloads || []).filter(function (d) { return safeUrl(d.url); });
+            var primary = downloads.filter(function (d) { return d.primary; });
+            var others = downloads.filter(function (d) { return !d.primary; });
+            if (!primary.length) { primary = downloads; others = []; }
+
+            var list = el('div', 'ready-downloads');
+            primary.forEach(function (d) {
+                var a = el('a', 'btn');
+                a.href = d.url;
+                a.setAttribute('download', '');
+                a.appendChild(el('span', null, 'Download for ' + d.platformLabel));
+                a.appendChild(el('small', null, d.size));
+                list.appendChild(a);
+            });
+            frag.appendChild(list);
+
+            others.forEach(function (d) {
+                var p = el('p', 'ready-alt', 'Also need ' + d.platformLabel + '? ');
+                var a = el('a', null, 'Download (' + d.size + ')');
+                a.href = d.url;
+                a.setAttribute('download', '');
+                p.appendChild(a);
+                frag.appendChild(p);
+            });
+
+            frag.appendChild(el('p', 'ready-fine', 'Links stay valid for 24 hours.'));
+            return { frag: frag, title: title };
+        }
+
+        function showReady(data, focusGate) {
+            gates.forEach(function (gate) {
+                var form = gate.querySelector('.gate-form');
+                var ready = gate.querySelector('.gate-ready');
+                var built = buildReady(data);
+                ready.textContent = '';
+                ready.appendChild(built.frag);
+                gate.style.minHeight = gate.offsetHeight + 'px';
+                form.classList.add('is-leaving');
+                setTimeout(function () {
+                    form.hidden = true;
+                    ready.hidden = false;
+                    gate.style.minHeight = '';
+                    if (gate === focusGate) built.title.focus({ preventScroll: true });
+                }, 220);
+            });
+        }
+
+        gates.forEach(function (gate) {
+            var form = gate.querySelector('.gate-form');
+            var input = form.querySelector('input[type="email"]');
+            var btn = form.querySelector('button[type="submit"]');
+            var hint = form.querySelector('.hint');
+            var label = btn.textContent;
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                var email = input.value.trim();
+                if (!EMAIL_RE.test(email)) {
+                    hint.textContent = 'Please enter a valid email address.';
+                    input.focus();
+                    return;
+                }
+                var checked = form.querySelector('input[type="radio"]:checked');
+                var platform = checked ? checked.value : 'both';
+                btn.disabled = true; btn.textContent = 'Preparing Download…'; hint.textContent = '';
+                try {
+                    var res = await fetch('/api/free-download', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: email, product: 'metric-control', platform: platform })
+                    });
+                    var data = await res.json().catch(function () { return {}; });
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Something went wrong.');
+                    showReady(data, gate);
+                    if (typeof fbq !== 'undefined') {
+                        // Not 'Lead': the mix campaigns optimise on Lead, and a free
+                        // download signup must not be counted in that bucket.
+                        fbq('track', 'Subscribe', { content_name: 'Metric Control', content_category: 'free-download' });
+                    }
+                } catch (err) {
+                    hint.textContent = ((err && err.message) || 'Something went wrong.') + ' Please try again.';
+                    btn.disabled = false; btn.textContent = label;
+                }
+            });
+        });
+
+        // Local visual check of the ready state. Never active on the live site.
+        if ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') &&
+            new URLSearchParams(location.search).get('preview') === 'ready') {
+            showReady({
+                email: 'you@example.com', emailSent: true,
+                downloads: [
+                    { platformLabel: 'macOS (VST3 / AU)', size: '4.2 MB', primary: true, url: '/api/download?preview=1' },
+                    { platformLabel: 'Windows (Ableton Live)', size: '120 KB', primary: false, url: '/api/download?preview=1' }
+                ]
+            });
+        }
+    })();
+</script>
+
+<script src="/journals.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const menuButton = document.querySelector('.menu-button');
+        const menuOverlay = document.querySelector('.menu-overlay');
+        const menuIcon = document.querySelector('.menu-icon');
+        menuButton.addEventListener('click', function() {
+            var open = menuOverlay.classList.toggle('active');
+            menuIcon.classList.toggle('active');
+            menuButton.setAttribute('aria-expanded', String(open));
+            if (open) { var f = menuOverlay.querySelector('a'); if (f) f.focus(); }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && menuOverlay.classList.contains('active')) {
+                menuOverlay.classList.remove('active');
+                menuIcon.classList.remove('active');
+                menuButton.setAttribute('aria-expanded', 'false');
+                menuButton.focus();
+            }
+        });
+        menuOverlay.addEventListener('click', function(e) {
+            if (e.target === menuOverlay) {
+                menuOverlay.classList.remove('active');
+                menuIcon.classList.remove('active');
+                menuButton.setAttribute('aria-expanded', 'false');
+            }
+        });
+    });
+</script>
+<script>
+  window.addEventListener('pageshow', function() {
+    var overlay = document.querySelector('.menu-overlay');
+    var icon = document.querySelector('.menu-icon');
+    if (overlay) overlay.classList.remove('active');
+    if (icon) icon.classList.remove('active');
+    var mb = document.querySelector('.menu-button');
+    if (mb) mb.setAttribute('aria-expanded', 'false');
+  });
+</script>
+</body>
+</html>

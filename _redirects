@@ -11,3 +11,8 @@
 /pricing_sheet.html /mix     301
 /og-generator       /        301
 /og-generator.html  /        301
+
+# Store products
+/pro-eq8  /pro-q4          301
+/proq4    /pro-q4          301
+/metric   /metric-control  301

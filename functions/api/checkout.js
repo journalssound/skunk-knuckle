@@ -1,145 +1,122 @@
 /**
  * Stripe Checkout API - Cloudflare Pages Function
- * 
- * Creates a Stripe checkout session for sample pack purchases.
- * 
- * Environment Variables Required:
- * - STRIPE_SECRET_KEY: Your Stripe secret key (sk_test_... or sk_live_...)
- * - SITE_URL: Your site URL for redirects (e.g., https://journals.mp3)
+ *
+ * POST /api/checkout
+ *   { items: [{ productId: 'proq4-bundle', quantity: 1 }] }
+ *   { items: [{ priceId: 'price_...', quantity: 1 }] }      (legacy)
+ *
+ * Only products listed in _products.js can be bought, and the amount is
+ * always decided here: a client can never post its own price.
+ *
+ * Environment Variables:
+ * - STRIPE_SECRET_KEY            required
+ * - SITE_URL                     optional, defaults to the request origin
+ * - STRIPE_PRICE_PROQ4_BUNDLE    optional Stripe price id for the $5 bundle;
+ *                                without it the session uses inline price_data
  */
+
+import {
+  getProduct,
+  getPaidProductByPriceId,
+  stripePriceIdFor,
+  STORE_SOURCE,
+  json,
+  preflight,
+} from './_products.js';
+
+const MAX_LINE_ITEMS = 10;
+
+export async function onRequestOptions() {
+  return preflight();
+}
 
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  // CORS headers
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
-  };
-
   try {
-    const { items } = await request.json();
+    const body = await request.json().catch(() => null);
+    const items = body && body.items;
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
-      return new Response(
-        JSON.stringify({ error: 'No items provided' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (!Array.isArray(items) || items.length === 0 || items.length > MAX_LINE_ITEMS) {
+      return json({ error: 'No items provided' }, 400);
     }
 
-    // Only prices we actually sell. Without this a client can post any price
+    // Only products we actually sell. Without this a client can post any price
     // id that exists in the Stripe account - including a $0 or test price -
     // and still be handed a download afterwards.
-    const ALLOWED_PRICES = new Set([
-      'price_1SznC60dru4mSFEL0wG8wbYH', // human voice (vol. 1)
-    ]);
-
-    const invalid = items.filter(i => !ALLOWED_PRICES.has(i.priceId));
-    if (invalid.length) {
-      return new Response(
-        JSON.stringify({ error: 'Unknown product.' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    const resolved = [];
+    for (const item of items) {
+      if (!item || typeof item !== 'object') return json({ error: 'Unknown product.' }, 400);
+      const product = item.productId != null
+        ? getProduct(item.productId)
+        : getPaidProductByPriceId(item.priceId, env);
+      if (!product || product.kind !== 'paid') {
+        return json({ error: 'Unknown product.' }, 400);
+      }
+      const max = product.maxQuantity || 1;
+      const quantity = Math.min(Math.max(parseInt(item.quantity, 10) || 1, 1), max);
+      const existing = resolved.find((r) => r.product === product);
+      if (existing) existing.quantity = Math.min(existing.quantity + quantity, max);
+      else resolved.push({ product, quantity });
     }
 
-    // Build line items for Stripe
-    const line_items = items.map(item => ({
-      price: item.priceId,
-      quantity: Math.min(Math.max(parseInt(item.quantity, 10) || 1, 1), 10),
-    }));
+    if (!env.STRIPE_SECRET_KEY) {
+      console.error('STRIPE_SECRET_KEY not configured');
+      return json({ error: 'Checkout is not configured. Please email journals.sound@gmail.com' }, 500);
+    }
 
-    // Get the site URL for redirects
-    const siteUrl = env.SITE_URL || new URL(request.url).origin;
+    const siteUrl = (env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, '');
 
-    // Create Stripe checkout session
-    const session = await createStripeCheckoutSession({
-      secretKey: env.STRIPE_SECRET_KEY,
-      line_items,
-      success_url: `${siteUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/store`,
-      mode: 'payment',
-      // Allow promotion codes for discounts
-      allow_promotion_codes: true,
-      // Collect customer email
-      customer_creation: 'always',
-      // Metadata for fulfillment
-      metadata: {
-        source: 'journals-store',
-        items: JSON.stringify(items.map(i => i.priceId)),
-      },
+    const params = new URLSearchParams();
+    resolved.forEach(({ product, quantity }, index) => {
+      const priceId = stripePriceIdFor(product, env);
+      if (priceId) {
+        params.append(`line_items[${index}][price]`, priceId);
+      } else {
+        params.append(`line_items[${index}][price_data][currency]`, product.currency);
+        params.append(`line_items[${index}][price_data][unit_amount]`, String(product.unitAmount));
+        params.append(`line_items[${index}][price_data][product_data][name]`, product.name);
+        if (product.description) {
+          params.append(`line_items[${index}][price_data][product_data][description]`, product.description);
+        }
+      }
+      params.append(`line_items[${index}][quantity]`, String(quantity));
     });
 
-    return new Response(
-      JSON.stringify({ url: session.url, sessionId: session.id }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    params.append('mode', 'payment');
+    params.append('success_url', `${siteUrl}/success?session_id={CHECKOUT_SESSION_ID}`);
+    params.append('cancel_url', `${siteUrl}${resolved[0].product.cancelPath || '/store'}`);
+    params.append('allow_promotion_codes', 'true');
+    params.append('customer_creation', 'always');
+
+    // Metadata drives fulfilment in verify-session.js and stripe-webhook.js.
+    // `items` (price ids) is kept so older readers still understand it.
+    params.append('metadata[source]', STORE_SOURCE);
+    params.append('metadata[product_ids]', resolved.map((r) => r.product.id).join(','));
+    params.append(
+      'metadata[items]',
+      JSON.stringify(resolved.map((r) => stripePriceIdFor(r.product, env)).filter(Boolean))
     );
+
+    const response = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: params.toString(),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      console.error('Stripe checkout error:', response.status, errorData.error && errorData.error.message);
+      return json({ error: 'Could not start checkout. Please try again.' }, 502);
+    }
+
+    const session = await response.json();
+    return json({ url: session.url, sessionId: session.id });
   } catch (error) {
     console.error('Checkout error:', error);
-    
-    return new Response(
-      JSON.stringify({ error: error.message || 'Failed to create checkout session' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return json({ error: 'Failed to create checkout session' }, 500);
   }
-}
-
-// Handle CORS preflight
-export async function onRequestOptions() {
-  return new Response(null, {
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    },
-  });
-}
-
-/**
- * Create a Stripe Checkout Session using the Stripe API directly
- * (No SDK needed - uses fetch)
- */
-async function createStripeCheckoutSession({ secretKey, line_items, success_url, cancel_url, mode, allow_promotion_codes, customer_creation, metadata }) {
-  const params = new URLSearchParams();
-  
-  // Add line items
-  line_items.forEach((item, index) => {
-    params.append(`line_items[${index}][price]`, item.price);
-    params.append(`line_items[${index}][quantity]`, item.quantity);
-  });
-
-  params.append('mode', mode);
-  params.append('success_url', success_url);
-  params.append('cancel_url', cancel_url);
-  
-  if (allow_promotion_codes) {
-    params.append('allow_promotion_codes', 'true');
-  }
-  
-  if (customer_creation) {
-    params.append('customer_creation', customer_creation);
-  }
-
-  // Add metadata
-  if (metadata) {
-    Object.entries(metadata).forEach(([key, value]) => {
-      params.append(`metadata[${key}]`, value);
-    });
-  }
-
-  const response = await fetch('https://api.stripe.com/v1/checkout/sessions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${secretKey}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: params.toString(),
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error?.message || 'Stripe API error');
-  }
-
-  return response.json();
 }

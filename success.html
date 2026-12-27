@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>journals. - purchase complete</title>
     <meta property="og:title" content="journals. — thank you" />
-    <meta property="og:description" content="your samples are ready to download." />
+    <meta property="og:description" content="your download is ready." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/og-card.png?v=8" />
     <!-- Meta Pixel Code -->
@@ -33,7 +33,7 @@
             box-sizing: border-box;
         }
 
-        html, body { text-transform: lowercase; }
+        html, body { text-transform: lowercase; overflow-x: hidden; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', sans-serif;
@@ -315,7 +315,49 @@
             color: #fff;
         }
 
+        .preserve-case { text-transform: none; }
+
+        /* Plugin install steps (shown when the order includes a plugin) */
+        .install-steps {
+            display: none;
+            margin-top: 24px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            text-align: left;
+        }
+        .install-steps.visible { display: block; }
+        .install-title { font-size: 16px; font-weight: 600; color: rgba(255, 255, 255, 0.9); margin-bottom: 14px; }
+        .install-step { display: flex; gap: 14px; align-items: flex-start; font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.82); }
+        .install-step + .install-step { margin-top: 12px; }
+        .install-step .n { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #fff; background: rgba(255, 159, 92, 0.35); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .install-step strong { color: #fff; font-weight: 600; }
+        .install-step code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 12.5px; padding: 1px 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.22); white-space: nowrap; }
+
+        /* Resend download link */
+        .resend-box { margin-top: 24px; text-align: left; }
+        .resend-box label { display: block; font-size: 14px; color: rgba(255, 255, 255, 0.8); margin-bottom: 10px; }
+        .resend-row { display: flex; gap: 10px; }
+        .resend-row input {
+            flex: 1; min-width: 0; padding: 12px 16px; font-size: 16px; color: #fff; font-family: inherit; text-transform: lowercase;
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; outline: none;
+        }
+        .resend-row input::placeholder { color: rgba(255, 255, 255, 0.55); }
+        .resend-row input:focus { border-color: rgba(255, 255, 255, 0.7); }
+        .resend-row .btn-secondary { padding: 12px 20px; white-space: nowrap; }
+        .resend-hint { min-height: 18px; margin-top: 10px; font-size: 13px; color: rgba(255, 255, 255, 0.8); }
+        a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cloud { animation: none !important; left: 30%; }
+            .download-btn, .download-item, .btn-secondary { transition: none !important; }
+            .download-btn:hover { transform: none; }
+        }
+
         @media (max-width: 600px) {
+            .resend-row { flex-direction: column; }
+
             .success-card {
                 padding: 32px 24px;
             }
@@ -358,9 +400,9 @@
             <div class="success-state" id="successState" style="display: none;">
                 <div class="success-icon">✓</div>
                 <h1>thank you!</h1>
-                <p class="success-subtitle">
+                <p class="success-subtitle" id="successSubtitle">
                     your purchase is complete.<br>
-                    your samples are ready to download.
+                    your download is ready.
                 </p>
 
                 <!-- Downloads -->
@@ -368,6 +410,19 @@
                     <div class="downloads-title">your downloads</div>
                     <div id="downloadsList">
                         <!-- Downloads will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Plugin install steps: shown only when hasPlugins is true -->
+                <div class="install-steps" id="installSteps">
+                    <div class="install-title">install in ableton live</div>
+                    <div class="install-step">
+                        <span class="n">1</span>
+                        <span>unzip the download, then drag <code class="preserve-case">Pro-Q 4 Wrapper.amxd</code> and <code class="preserve-case">Pro-EQ8.amxd</code> into your <strong>user library</strong> in live's browser.</span>
+                    </div>
+                    <div class="install-step">
+                        <span class="n">2</span>
+                        <span>drop either device on a track. it loads your own licensed fabfilter pro-q 4 (vst3), so make sure that's installed and enabled in live.</span>
                     </div>
                 </div>
 
@@ -389,8 +444,17 @@
 
                 <div class="email-notice">
                     <strong>📧 check your email</strong><br>
-                    we've sent a receipt and backup download links to your email.
+                    we've sent backup download links to your email. links stay live for 24 hours.
                 </div>
+
+                <form class="resend-box" id="resendForm" novalidate>
+                    <label for="resendEmail">didn't get it, or link expired? resend download link</label>
+                    <div class="resend-row">
+                        <input type="email" id="resendEmail" placeholder="the email you paid with" autocomplete="email" inputmode="email" required>
+                        <button type="submit" class="btn-secondary" id="resendBtn">resend link</button>
+                    </div>
+                    <div class="resend-hint" id="resendHint" role="status" aria-live="polite"></div>
+                </form>
 
                 <div class="actions">
                     
@@ -428,22 +492,50 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
+        // Visual-audit preview of the plugin success state. Only ever honoured
+        // on a local dev host; on the live site the parameter does nothing.
+        const isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        const previewMode = isLocalHost ? urlParams.get('preview') : null;
+        const PREVIEWS = {
+            proq4: {
+                success: true,
+                orderId: 'PREVIEW1',
+                email: 'you@example.com',
+                total: 500,
+                currency: 'usd',
+                hasPlugins: true,
+                downloads: [{ name: 'Pro-Q 4 Wrapper + Pro-EQ8 bundle', size: '164 KB', type: 'plugin', url: '#preview' }],
+            },
+        };
+
+        function formatTotal(cents, currency) {
+            const amount = (Number(cents) || 0) / 100;
+            const text = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+            return (!currency || String(currency).toLowerCase() === 'usd') ? `$${text}` : `${text} ${currency}`;
+        }
+
         async function verifyPurchase() {
             const loadingState = document.getElementById('loadingState');
             const successState = document.getElementById('successState');
             const errorState = document.getElementById('errorState');
+            const preview = previewMode && Object.prototype.hasOwnProperty.call(PREVIEWS, previewMode) ? PREVIEWS[previewMode] : null;
 
-            if (!sessionId) {
+            if (!sessionId && !preview) {
                 showError('no session id found');
                 return;
             }
 
             try {
-                const response = await fetch(`/api/verify-session?session_id=${sessionId}`);
-                const data = await response.json();
+                let data;
+                if (preview) {
+                    data = preview;
+                } else {
+                    const response = await fetch(`/api/verify-session?session_id=${encodeURIComponent(sessionId)}`);
+                    data = await response.json();
 
-                if (!response.ok || data.error) {
-                    throw new Error(data.error || 'verification failed');
+                    if (!response.ok || data.error) {
+                        throw new Error(data.error || 'verification failed');
+                    }
                 }
 
                 // Success - show downloads
@@ -451,16 +543,21 @@
                 successState.style.display = 'block';
 
                 // Populate receipt info
-                document.getElementById('orderId').textContent = data.orderId || sessionId.slice(-8);
+                document.getElementById('orderId').textContent = data.orderId || (sessionId || '').slice(-8);
                 document.getElementById('customerEmail').textContent = data.email || '—';
-                document.getElementById('totalAmount').textContent = data.total ? `$${(data.total / 100).toFixed(0)}` : '$49';
+                document.getElementById('totalAmount').textContent = data.total != null ? formatTotal(data.total, data.currency) : '—';
 
-                // Fire Meta Pixel Purchase event with real value
-                if (typeof fbq !== 'undefined' && !sessionStorage.getItem('purchase_fired_' + sessionId)) {
+                // Plugin orders get the two-step Ableton install guide.
+                document.getElementById('installSteps').classList.toggle('visible', data.hasPlugins === true);
+                if (data.email) document.getElementById('resendEmail').value = data.email;
+
+                // Fire Meta Pixel Purchase event with the real value (never for a preview,
+                // and never with a made-up amount)
+                if (!preview && data.total != null && typeof fbq !== 'undefined' && !sessionStorage.getItem('purchase_fired_' + sessionId)) {
                     sessionStorage.setItem('purchase_fired_' + sessionId, '1');
                     fbq('track', 'Purchase', {
-                        value: data.total ? (data.total / 100) : 10,
-                        currency: data.currency || 'USD'
+                        value: data.total / 100,
+                        currency: String(data.currency || 'USD').toUpperCase()
                     });
                 }
 
@@ -475,32 +572,23 @@
                                 <div class="download-icon">📦</div>
                                 <div class="download-info">
                                     <div class="download-name">${esc(item.name)}</div>
-                                    <div class="download-meta">${esc(item.size || 'wav + mp3 formats')}</div>
+                                    <div class="download-meta preserve-case">${esc(item.size || '')}</div>
                                 </div>
                                 <a href="${esc(item.url)}" class="download-btn" download>download</a>
                             </div>
                         `;
                     });
                 } else {
-                    // Fallback if no downloads in response
+                    // Paid, but nothing we can link to from here. Say so plainly
+                    // instead of showing a button that cannot work.
                     downloadsList.innerHTML = `
                         <div class="download-item">
-                            <div class="download-icon">📦</div>
                             <div class="download-info">
-                                <div class="download-name">human voice (vol. 1)</div>
-                                <div class="download-meta">wav + mp3 formats</div>
+                                <div class="download-name">we couldn't prepare your download here</div>
+                                <div class="download-meta">use the resend form below, or email journals.sound@gmail.com and we'll sort it out.</div>
                             </div>
-                            <a href="#" class="download-btn" id="pendingDownload">download</a>
                         </div>
                     `;
-                    
-                    const pendingBtn = document.getElementById('pendingDownload');
-                    if (pendingBtn) {
-                        pendingBtn.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            alert('your download link is being prepared. check your email!');
-                        });
-                    }
                 }
 
             } catch (error) {
@@ -519,6 +607,38 @@
                     `${esc(message)}<br>please contact support if you were charged.`;
             }
         }
+
+        // Resend download link
+        (function () {
+            const form = document.getElementById('resendForm');
+            const input = document.getElementById('resendEmail');
+            const btn = document.getElementById('resendBtn');
+            const hint = document.getElementById('resendHint');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = input.value.trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                    hint.textContent = 'enter the email you paid with.';
+                    input.focus();
+                    return;
+                }
+                btn.disabled = true;
+                hint.textContent = 'checking\u2026';
+                try {
+                    const res = await fetch('/api/resend-download', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.error || 'something went wrong.');
+                    hint.textContent = 'if that email has a purchase, a fresh link is on its way. check your inbox.';
+                } catch (err) {
+                    hint.textContent = err.message || 'something went wrong. please try again.';
+                }
+                btn.disabled = false;
+            });
+        })();
 
         // Start verification
         verifyPurchase();
