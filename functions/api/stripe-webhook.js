@@ -15,6 +15,8 @@
  * - STRIPE_WEBHOOK_SECRET  required (whsec_...)
  * - DOWNLOAD_SECRET        required
  * - RESEND_API_KEY         required to actually send
+ * - CLIENTS_DB (D1)        optional; paid buyers are saved to plugin_emails
+ * - RESEND_AUDIENCE_ID     optional; paid buyers are added to that Resend Audience
  * - SITE_URL               optional
  */
 
@@ -24,6 +26,7 @@ import {
   buildDownloadsForSession,
   hmacSha256Hex,
   orderIdFor,
+  recordPaidBuyer,
   sendDownloadEmail,
   timingSafeEqual,
   json,
@@ -106,6 +109,12 @@ export async function onRequestPost(context) {
       console.error('Webhook: paid store session with nothing to deliver', session.id);
       return json({ received: true, handled: false, reason: 'nothing to deliver' });
     }
+    await recordPaidBuyer(env, {
+      email: to,
+      products: downloads.map((d) => d.id),
+      orderId: orderIdFor(session.id),
+    });
+
     if (!env.RESEND_API_KEY) {
       console.error('Webhook: RESEND_API_KEY not configured, email not sent for', session.id);
       return json({ received: true, handled: false, reason: 'email not configured' });

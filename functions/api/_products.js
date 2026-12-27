@@ -548,23 +548,68 @@ export async function sendFreeDownloadEmail({
   }
 
   if (audienceId) {
-    try {
-      const response = await fetch(
-        'https://api.resend.com/audiences/' + encodeURIComponent(audienceId) + '/contacts',
-        {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + resendApiKey, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: to, unsubscribed: false }),
-        }
-      );
-      result.audienceAdded = response.ok;
-      if (!response.ok) console.error('Resend audience add failed:', response.status);
-    } catch (err) {
-      console.error('Resend audience add failed:', err);
-    }
+    result.audienceAdded = await addAudienceContact({ resendApiKey, audienceId, email: to });
   }
 
   return result;
+}
+
+/**
+ * Adds one address to a Resend Audience. Shared by free downloads and paid
+ * orders. Never throws: a failed add is logged and reported as false.
+ */
+export async function addAudienceContact({ resendApiKey, audienceId, email }) {
+  try {
+    const response = await fetch(
+      'https://api.resend.com/audiences/' + encodeURIComponent(audienceId) + '/contacts',
+      {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + resendApiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, unsubscribed: false }),
+      }
+    );
+    if (!response.ok) console.error('Resend audience add failed:', response.status);
+    return response.ok;
+  } catch (err) {
+    console.error('Resend audience add failed:', err);
+    return false;
+  }
+}
+
+/**
+ * Records a paid store buyer in CLIENTS_DB (table plugin_emails, one row per
+ * email + product) and, when RESEND_AUDIENCE_ID is set, adds the address to
+ * that Resend Audience. Best-effort: never throws, so a storage or audience
+ * failure cannot stop the download email or make Stripe retry a sent order.
+ */
+export async function recordPaidBuyer(env, { email, products, orderId }) {
+  const address = String(email || '').trim().toLowerCase().slice(0, 254);
+  if (!address) return;
+
+  if (env.CLIENTS_DB && typeof env.CLIENTS_DB.prepare === 'function') {
+    try {
+      await env.CLIENTS_DB.prepare(
+        'CREATE TABLE IF NOT EXISTS plugin_emails (' +
+          'email TEXT NOT NULL, product TEXT NOT NULL, source TEXT NOT NULL, ' +
+          'order_id TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, ' +
+          'PRIMARY KEY (email, product))'
+      ).run();
+      const now = new Date().toISOString();
+      for (const product of products) {
+        await env.CLIENTS_DB.prepare(
+          'INSERT INTO plugin_emails (email, product, source, order_id, created_at, updated_at) ' +
+            'VALUES (?1, ?2, ?3, ?4, ?5, ?5) ' +
+            'ON CONFLICT (email, product) DO UPDATE SET order_id = excluded.order_id, updated_at = excluded.updated_at'
+        ).bind(address, product, 'paid', orderId || null, now).run();
+      }
+    } catch (err) {
+      console.error('Paid buyer D1 store failed:', err);
+    }
+  }
+
+  if (env.RESEND_AUDIENCE_ID && env.RESEND_API_KEY) {
+    await addAudienceContact({ resendApiKey: env.RESEND_API_KEY, audienceId: env.RESEND_AUDIENCE_ID, email: address });
+  }
 }
 
 // ---------------------------------------------------------------------------
