@@ -30,6 +30,7 @@ const MIME = {
 const REDIRECTS = {
   '/pro-eq8': '/pro-q4',
   '/proq4': '/pro-q4',
+  '/metric': '/metric-control',
   '/mixing': '/mix',
   '/samples': '/store',
 };

@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>journals. - Store</title>
-    <meta name="description" content="plugins and sample packs from journals. pro-q 4 wrapper + pro-eq8 bundle out now." />
+    <meta name="description" content="plugins and sample packs from journals. pro-q 4 wrapper + pro-eq8 bundle and Metric Control out now." />
     <meta property="og:title" content="journals. — store" />
-    <meta property="og:description" content="plugins and sample packs from journals. pro-q 4 wrapper + pro-eq8 bundle out now." />
+    <meta property="og:description" content="plugins and sample packs from journals. pro-q 4 wrapper + pro-eq8 bundle and Metric Control out now." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://journals-studio.com/store" />
     <meta property="og:image" content="https://journals-studio.com/og-card.png?v=12" />
@@ -14,7 +14,7 @@
     <meta property="og:image:height" content="1200" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="journals. — store" />
-    <meta name="twitter:description" content="plugins and sample packs from journals. pro-q 4 wrapper + pro-eq8 bundle out now." />
+    <meta name="twitter:description" content="plugins and sample packs from journals. pro-q 4 wrapper + pro-eq8 bundle and Metric Control out now." />
     <meta name="twitter:image" content="https://journals-studio.com/og-card.png?v=12" />
     <meta name="theme-color" content="#4A90E2" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -110,7 +110,8 @@
         .badge { display: inline-block; font-size: 11.5px; letter-spacing: 0.06em; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.34); border-radius: 100px; padding: 3px 10px; }
 
         /* plugins showcase */
-        .plugins { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-bottom: 22px; }
+        .keep-case { text-transform: none; }
+        .plugins { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; align-items: stretch; margin-bottom: 22px; }
         .plugin {
             padding: 18px; display: flex; flex-direction: column; gap: 16px; color: #fff;
             background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.25); border-radius: 22px;
@@ -126,9 +127,11 @@
         .plugin .stage img { display: block; max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 14px 40px rgba(8,16,34,0.4); transition: transform 260ms cubic-bezier(.2,.7,.1,1); }
         .plugin:hover .stage img { transform: scale(1.015); }
         .plugin .stage.proq { height: auto; }
-        .plugin .pbody { padding: 0 6px 6px; display: grid; grid-template-columns: 1fr auto; gap: 12px 28px; align-items: end; }
-        .plugin .prow, #buyHint { grid-column: 1 / -1; }
-        .plugin .pactions { flex-wrap: nowrap; }
+        .plugin .stage.phone { align-items: flex-start; padding: 22px 20px 0; }
+        .plugin .stage.phone img { width: 208px; border-radius: 26px 26px 0 0; border: 6px solid rgba(255,255,255,0.3); border-bottom: 0; }
+        .plugin .pbody { padding: 0 6px 6px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+        .plugin .fmts { font-size: 13.5px; line-height: 1.5; color: rgba(255,255,255,0.82); }
+        .plugin .fmts .soon { display: inline-block; padding: 1px 9px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.34); background: rgba(255,255,255,0.12); white-space: nowrap; }
         .plugin .pttl { font-size: 23px; }
         .plugin .pdesc { flex: 1; }
         .plugin .badge.now { background: rgba(255, 227, 204, 0.26); border-color: rgba(255, 227, 204, 0.6); }
@@ -139,6 +142,8 @@
         #buyHint { font-size: 13.5px; color: rgba(255,255,255,0.85); min-height: 0; }
         #buyHint:empty { display: none; }
         @media (max-width: 820px) {
+            .plugins { grid-template-columns: 1fr; }
+            .plugin .stage.phone { height: 250px; }
             .plugin .pbody { display: flex; flex-direction: column; align-items: stretch; }
             .plugin .pactions { flex-wrap: wrap; }
             .plugin .stage.proq { padding: 10px; }
@@ -185,6 +190,7 @@
             <a href="/mix">mix &amp; master</a>
             <a href="/store">store</a>
             <a href="/pro-q4">pro-q 4 bundle</a>
+            <a href="/metric-control" style="text-transform: none">Metric Control</a>
             <a href="/privacy">privacy policy</a>
         </nav>
     </div>
@@ -192,7 +198,7 @@
     <header class="storehead">
         <div class="container">
             <h1>store.</h1>
-            <p>tools we built for our own sessions. the pro-q 4 bundle is out now, sample packs in progress.</p>
+            <p>tools we built for our own sessions. two plugins out now, sample packs in progress.</p>
         </div>
     </header>
 
@@ -215,6 +221,23 @@
                             <button type="button" class="btn" id="buyProq4">buy &mdash; $5</button>
                         </div>
                         <div id="buyHint" role="status" aria-live="polite"></div>
+                    </div>
+                </article>
+
+                <article class="card plugin metric">
+                    <a class="stage phone" href="/metric-control" aria-label="Metric Control">
+                        <img src="/assets/metric-control/phone-remote.png" width="780" height="1688" alt="Metric Control phone remote showing A and B buttons, Loudness match, Match all, and reference slots">
+                    </a>
+                    <div class="pbody">
+                        <div class="prow">
+                            <h2 class="pttl keep-case">Metric Control</h2>
+                            <div class="badge now">free &middot; email download</div>
+                        </div>
+                        <p class="pdesc keep-case">A free phone remote for ADPTR Metric AB. Switch A/B, cues, mono, and band solo from the sweet spot. No phone app, no account.</p>
+                        <p class="fmts keep-case">macOS VST3 &amp; AU &middot; Ableton Live on Mac &amp; Windows &middot; <span class="soon">Pro Tools (AAX) coming soon</span></p>
+                        <div class="pactions">
+                            <a class="btn" href="/metric-control" style="text-transform:none">Get It Free <span class="arrow">&rarr;</span></a>
+                        </div>
                     </div>
                 </article>
 
