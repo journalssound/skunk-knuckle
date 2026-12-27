@@ -58,7 +58,7 @@ export async function onRequestPost(context) {
     if (!resendApiKey) {
       console.error('RESEND_API_KEY not configured');
       return json(
-        { error: 'Signup is not configured. Please email journals.sound@gmail.com' },
+        { error: 'Signup is not configured. Please email support@journals-studio.com' },
         500
       );
     }

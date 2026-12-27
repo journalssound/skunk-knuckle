@@ -62,7 +62,7 @@ export async function onRequestPost(context) {
 
     if (!env.STRIPE_SECRET_KEY) {
       console.error('STRIPE_SECRET_KEY not configured');
-      return json({ error: 'Checkout is not configured. Please email journals.sound@gmail.com' }, 500);
+      return json({ error: 'Checkout is not configured. Please email support@journals-studio.com' }, 500);
     }
 
     const siteUrl = (env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, '');

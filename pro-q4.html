@@ -582,7 +582,8 @@
     <footer>
         <div class="container">
             <p class="legal">these products are not affiliated with, endorsed by, or sponsored by fabfilter or ableton. product and company names are the trademarks of their owners and are used only to say what the devices work with.</p>
-            journals. &middot; <a href="/mix">mix &amp; master</a> &middot; <a href="/store">store</a> &middot; <a href="/privacy">privacy</a>
+            journals. &middot; <a href="/mix">mix &amp; master</a> &middot; <a href="/store">store</a> &middot; <a href="/privacy">privacy</a><br>
+            support: <a href="mailto:support@journals-studio.com">support@journals-studio.com</a>
         </div>
     </footer>
 
@@ -683,7 +684,7 @@
                 window.location.href = data.url;
             } catch (err) {
                 reset();
-                setStatus((err && err.message ? err.message : 'could not start checkout.') + ' please try again, or email journals.sound@gmail.com.');
+                setStatus((err && err.message ? err.message : 'could not start checkout.') + ' please try again, or email support@journals-studio.com.');
             }
         }
         buttons.forEach(function (b) { b.addEventListener('click', buy); });

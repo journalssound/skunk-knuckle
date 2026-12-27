@@ -14,6 +14,8 @@
  */
 
 export const OWNER_EMAIL = 'journals.sound@gmail.com';
+// Public support address shown to buyers and set as reply-to on their emails.
+export const SUPPORT_EMAIL = 'support@journals-studio.com';
 export const FROM_EMAIL = 'journals. <noreply@mail.journals-studio.com>';
 export const DEFAULT_SITE_URL = 'https://journals-studio.com';
 export const DOWNLOAD_TTL_MS = 24 * 60 * 60 * 1000;
@@ -432,13 +434,13 @@ export async function sendDownloadEmail({ resendApiKey, to, orderId, downloads, 
     footerHtml:
       'download links expire in 24 hours. need a fresh one? use &ldquo;resend download&rdquo; at ' +
       escapeHtml(absoluteUrl(siteUrl, '/pro-q4').replace(/^https?:\/\//, '')) + '.<br>' +
-      'need help? reach out at ' + OWNER_EMAIL,
+      'need help? reach out at ' + SUPPORT_EMAIL,
   });
 
   const text =
     'journals. order #' + orderId + '\n\n' +
     downloads.map((d) => d.name + ' (' + (d.size || '') + ')\n' + absoluteUrl(siteUrl, d.url)).join('\n\n') +
-    '\n\nlinks expire in 24 hours. need help? ' + OWNER_EMAIL;
+    '\n\nlinks expire in 24 hours. need help? ' + SUPPORT_EMAIL;
 
   return resendSend({
     resendApiKey,
@@ -446,7 +448,7 @@ export async function sendDownloadEmail({ resendApiKey, to, orderId, downloads, 
     payload: {
       from: FROM_EMAIL,
       to: [to],
-      reply_to: OWNER_EMAIL,
+      reply_to: SUPPORT_EMAIL,
       subject: 'your downloads are ready — order #' + orderId,
       html,
       text,
@@ -498,14 +500,14 @@ export async function sendFreeDownloadEmail({
       'Download links expire in 24 hours. Request a fresh one any time at ' +
       escapeHtml(absoluteUrl(siteUrl, '/metric-control').replace(/^https?:\/\//, '')) + '.<br>' +
       'Requires your own licensed ADPTR Metric AB. ' + safeName + ' is not affiliated with, endorsed by, or sponsored by ADPTR Audio, Plugin Alliance, or Ableton.<br>' +
-      'Need help? Reach out at ' + OWNER_EMAIL,
+      'Need help? Reach out at ' + SUPPORT_EMAIL,
   });
 
   const text =
     productName + ' — your free download\n\n' +
     downloads.map((d) => d.name + ' (' + (d.meta || d.size || '') + ')\n' + absoluteUrl(siteUrl, d.url)).join('\n\n') +
     '\n\n2-Minute Setup\n1. Install ' + productName + ' and load it in your session.\n2. Click Setup to show the QR code.\n3. Scan it with your phone on the same Wi-Fi, then Add to Home Screen.' +
-    '\n\nLinks expire in 24 hours. Need help? ' + OWNER_EMAIL;
+    '\n\nLinks expire in 24 hours. Need help? ' + SUPPORT_EMAIL;
 
   const result = { emailSent: false, ownerNotified: false, audienceAdded: false };
 
@@ -515,7 +517,7 @@ export async function sendFreeDownloadEmail({
     payload: {
       from: FROM_EMAIL,
       to: [to],
-      reply_to: OWNER_EMAIL,
+      reply_to: SUPPORT_EMAIL,
       subject: 'Your ' + productName + ' download',
       html,
       text,
