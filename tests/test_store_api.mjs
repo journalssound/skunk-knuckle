@@ -24,7 +24,7 @@ const SITE = 'https://journals-studio.com';
 const HUMAN_VOICE_PRICE = 'price_1SznC60dru4mSFEL0wG8wbYH';
 const PROQ4_KEY = 'plugins/Pro-Q 4 Wrapper 4.6.0.zip';
 const MC_MAC_KEY = 'plugins/Metric Control 1.0.0.pkg';
-const MC_WIN_KEY = 'plugins/Metric Control for Live 1.0.0 (Windows).zip';
+const MC_WIN_KEY = 'plugins/Metric Control 1.0.0 (Windows).zip';
 
 const baseEnv = () => ({
   STRIPE_SECRET_KEY: 'sk_test_123',
@@ -172,7 +172,7 @@ describe('_products.js catalog', () => {
 
     assert.equal(p['metric-control-windows'].kind, 'free');
     assert.equal(p['metric-control-windows'].fileKey, MC_WIN_KEY);
-    assert.equal(p['metric-control-windows'].platformLabel, 'Windows (Ableton Live)');
+    assert.equal(p['metric-control-windows'].platformLabel, 'Windows (VST3)');
     assert.equal(p['metric-control-windows'].contentType, 'application/zip');
   });
 
@@ -517,7 +517,7 @@ describe('GET /api/download', () => {
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('Content-Type'), 'application/zip');
     assert.ok(res.headers.get('Content-Disposition')
-      .startsWith('attachment; filename="Metric Control for Live 1.0.0 (Windows).zip"'));
+      .startsWith('attachment; filename="Metric Control 1.0.0 (Windows).zip"'));
   });
 
   test('tampered signature, file, session or expiry is 403 and never reads R2', async () => {
@@ -879,7 +879,7 @@ describe('POST /api/free-download', () => {
     assert.equal(mac.platformLabel, 'macOS (VST3 / AU)');
     assert.equal(mac.primary, true);
     assert.equal(win.platform, 'windows');
-    assert.equal(win.platformLabel, 'Windows (Ableton Live)');
+    assert.equal(win.platformLabel, 'Windows (VST3)');
     assert.equal(win.primary, false);
     assert.equal(new URL(SITE + mac.url).searchParams.get('file'), MC_MAC_KEY);
     assert.equal(new URL(SITE + win.url).searchParams.get('file'), MC_WIN_KEY);
