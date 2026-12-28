@@ -46,7 +46,7 @@ export const PRODUCTS = {
     currency: 'usd',
     priceEnv: 'STRIPE_PRICE_PROQ4_BUNDLE',
     fileKey: 'plugins/Pro-Q 4 Wrapper 4.6.0.zip',
-    size: '164 KB',
+    size: '178 KB',
     contentType: 'application/zip',
     maxQuantity: 1,
     cancelPath: '/pro-q4',
@@ -60,7 +60,7 @@ export const PRODUCTS = {
     name: 'Metric Control for macOS',
     platformLabel: 'macOS (VST3 / AU)',
     fileKey: 'plugins/Metric Control 1.0.0.pkg',
-    size: '4.2 MB',
+    size: '6.6 MB',
     contentType: 'application/octet-stream',
   },
   'metric-control-windows': {

@@ -162,7 +162,7 @@ describe('_products.js catalog', () => {
     assert.equal(p['proq4-bundle'].unitAmount, 500);
     assert.equal(p['proq4-bundle'].currency, 'usd');
     assert.equal(p['proq4-bundle'].fileKey, PROQ4_KEY);
-    assert.equal(p['proq4-bundle'].size, '164 KB');
+    assert.equal(p['proq4-bundle'].size, '178 KB');
     assert.equal(p['proq4-bundle'].type, 'plugin');
 
     assert.equal(p['metric-control-macos'].kind, 'free');
@@ -366,7 +366,7 @@ describe('GET /api/verify-session', () => {
     assert.equal(data.currency, 'usd');
     assert.equal(data.hasPlugins, true);
     assert.equal(data.downloads.length, 1);
-    assert.equal(data.downloads[0].size, '164 KB');
+    assert.equal(data.downloads[0].size, '178 KB');
 
     const q = new URL(SITE + data.downloads[0].url).searchParams;
     assert.equal(q.get('file'), PROQ4_KEY);
